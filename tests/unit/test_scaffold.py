@@ -17,11 +17,10 @@ def test_python_version_supported():
     assert (3, 12) <= sys.version_info[:2] < (3, 15)
 
 
-def test_terraform_foundation_contains_no_resources():
-    """Safety invariant for Task 4.1; replace this check in Task 4.5."""
+def test_terraform_configuration_present():
+    """IaC exists; tests never run an AWS plan or apply."""
     infrastructure = Path(__file__).resolve().parents[2] / "infrastructure"
-    for file in infrastructure.glob("*.tf"):
-        text = file.read_text(encoding="utf-8")
-        assert not any(
-            line.lstrip().startswith("resource ") for line in text.splitlines()
-        ), f"Unexpected deployable resource in {file.name}"
+    for name in ("lambda.tf", "dynamodb.tf", "apigateway.tf", "iam.tf",
+                 "eventbridge.tf", "scheduler.tf", "sqs.tf", "cloudwatch.tf",
+                 "packaging.tf", "outputs.tf"):
+        assert (infrastructure / name).is_file()

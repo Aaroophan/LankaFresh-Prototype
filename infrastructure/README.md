@@ -1,17 +1,27 @@
-# Terraform foundation — Task 4.1
+# Terraform configuration — Task 4.5
 
-This directory contains only the Terraform version/provider requirements, provider configuration, variables, resource-name conventions and shared tags. It intentionally contains **zero AWS resource blocks**.
+This directory defines the complete infrastructure for the minimal synthetic-data order slice. It does not deploy by itself. AWS provider 6.x, the existing provider lock file, `ap-south-1`, and `lanka-fresh-terraform` remain the baseline.
+
+## Local verification (no AWS writes or plan)
 
 From the project root:
 
 ```powershell
+.\.venv\Scripts\python.exe scripts/package_lambdas.py
+.\.venv\Scripts\python.exe scripts/package_lambdas.py --check
 terraform -chdir=infrastructure fmt -check -recursive
-terraform -chdir=infrastructure init -backend=false
+terraform -chdir=infrastructure init -backend=false -lockfile=readonly
 terraform -chdir=infrastructure validate
 ```
 
-The provider is retrieved from the registry during initialization. Save the generated `.terraform.lock.hcl` in version control. Use a local `terraform.tfvars` (ignored by Git) if overrides are needed. The confirmed Mumbai region and credential-process profile are defaults. An optional account-ID guard is available to reduce deployment to the wrong account; no actual account identifier is embedded in this project.
+The packager uses only the Python standard library. It writes three isolated ZIPs and a manifest to `build/lambdas/` (ignored by Git). Terraform checks both the ZIP hashes and current Python source hashes. Rebuild after changing a source file; do not modify or rebuild the artifacts between a saved real plan and its application.
 
-Task 4.5 will add REST API, Lambda, DynamoDB, EventBridge, Scheduler, SQS, CloudWatch and least-privilege IAM resources. Local Terraform state is the intended state strategy. Deployment packages must include each individual Lambda package and `lanka_fresh_common`, with both packages at the ZIP root, not a nested `src/` directory.
+`terraform validate` checks the configuration with the installed provider schema but does not establish resource permissions or live AWS behavior. If `fmt -check` lists files, run `terraform -chdir=infrastructure fmt -recursive` and repeat the check.
 
-Task 4.1 does not run a plan or apply. No IAM permissions or resource quotas are proven by static configuration validation. Actual AWS provisioning is reserved for Task 5.
+## Account guard and deployment boundary
+
+The `expected_account_id` variable is required for real plans and applies, and the AWS provider enforces the match with `allowed_account_ids`. Set it privately (e.g. `TF_VAR_expected_account_id` or an ignored `terraform.tfvars`) only when preparing Task 5. No account identifier or credential is embedded in Git. Local validation does not need that value.
+
+Keep the current Free Plan; stop on account restrictions instead of changing the plan or granting broad permissions. Do not run a real plan, apply or destroy during Task 4.5. Deployment tooling is Task 4.8, and actual AWS permissions and behavior are Task 5.
+
+See `../docs/infrastructure-contract.md` for the resources, permissions, outputs, and known limitations.

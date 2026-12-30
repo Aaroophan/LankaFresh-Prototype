@@ -3,18 +3,24 @@ import logging
 from typing import Any
 
 import boto3
+from botocore.config import Config
 
 from inventory.models import InvalidRequest, ReservationRequest
 from inventory.repository import InventoryRepository
 from lanka_fresh_common.config import required_env
 
 LOG = logging.getLogger(__name__)
+LOG.setLevel(logging.INFO)
 
 
 def build_repository() -> InventoryRepository:
     # Construct the SDK client only when the Lambda is invoked, never at import.
     table_name = required_env("INVENTORY_TABLE_NAME")
-    return InventoryRepository(boto3.client("dynamodb"), table_name)
+    # Bound transport calls; the repository already performs up to four
+    # application attempts. A Lambda deadline is still an uncertain result.
+    config = Config(connect_timeout=1, read_timeout=2,
+                    retries={"mode": "standard", "total_max_attempts": 1})
+    return InventoryRepository(boto3.client("dynamodb", config=config), table_name)
 
 
 def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:

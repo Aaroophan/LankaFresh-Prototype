@@ -137,3 +137,30 @@ The team verified 117 Task 4.3 tests on Windows/Python 3.14.3, Terraform formatt
 One event per send, 120-second claim lease, UUID fencing token, 90-second proposed Lambda timeout, 30-second remaining-time guard, five-minute recovery schedule, and filtered scan for the small prototype. `PUBLISHED` records a validated EventBridge acknowledgement, not SQS delivery. No automatic deletion, including published rows in this prototype. The event contract is unchanged; `eventBridgeEventId`, `leaseToken` and optional `lastErrorCode` are publisher-owned metadata. Duplicate external delivery remains possible after an ambiguous send or failed finalization. The real AWS stream, Scheduler and IAM wiring are Task 4.5; real behavior is Task 5.
 
 Next step: **4.5 — Infrastructure as Code**, after local verification.
+
+
+# Task 4.5 — Infrastructure as Code
+
+The team verified 183 Task 4.4 tests on Windows/Python 3.14.3, Terraform fmt/validate and pushed `f9a5a30`.
+
+## Delivered
+
+- Full Terraform definitions for API Gateway, Lambda, DynamoDB, Streams, EventBridge, Scheduler, SQS, IAM and CloudWatch; operator-facing outputs.
+- Offline deterministic packaging with source and ZIP hash manifest, and stale-artifact preconditions.
+- Required account guard, bounded recovery/delivery settings, scoped IAM permissions and queue policies, API throttling and log retention.
+- Minimal Inventory SDK timeout/retry and INFO logging configuration adjustment to match the deployment contract.
+- Updated documentation and 21 new offline tests; scaffold resource-absence assertion updated for the IaC stage.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Baseline | GitHub `f9a5a3028b7ffc0e04dd7406b622459174ae6f94`; pre-existing changed-file hashes matched |
+| Python | 3.13.5 in preparation environment |
+| Offline tests | 204 passed (183 existing, 21 new) |
+| Packaging | Actual ZIP build, freshness checks and isolated handler imports |
+| Terraform | Targeted static assertions; CLI/provider validation and formatting on team PC pending |
+| Live AWS | No calls, no resources, no real plan |
+| Windows/Python 3.14.3 | New patch verification pending |
+
+See `infrastructure-contract.md` for decisions, permissions, outputs and verification limitations. The AWS provider lock file and runtime dependency requirements are unchanged. No paid-plan upgrade, permanent credentials or cloud deployment required. Task 4.6 builds the client; live deployment remains Task 5.

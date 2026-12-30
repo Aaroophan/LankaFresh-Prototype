@@ -1,4 +1,4 @@
-# Deployment guide — preparatory baseline
+# Deployment guide — infrastructure baseline
 
 ## Verified account configuration
 
@@ -10,9 +10,9 @@
 
 The team has confirmed service console access and read-only CLI access to the core services. IAM role creation, PassRole, EventBridge target permissions and resource creation restrictions still require validation.
 
-## Task 4.1 only
+## Task 4.5 local checks
 
-Follow the root README to install Python dependencies, run local tests and initialize/validate Terraform. Do not create any cloud resources.
+Follow the root README to run local tests, build and check the three Lambda packages, and initialize/validate Terraform. No AWS credentials are required for those checks; provider initialization can access the public provider registry. Do not execute a real plan or create cloud resources.
 
 ## Task 5 gates (planned)
 
@@ -24,4 +24,4 @@ Follow the root README to install Python dependencies, run local tests and initi
 6. Capture redacted evidence and record the demonstration.
 7. Remove resources using the reviewed cleanup procedure and confirm cleanup.
 
-The full deployment and cleanup scripts will be provided in Task 4.8. The current project contains no deployable AWS resources.
+The Terraform definitions exist, but no deployment has been performed. The full deployment and cleanup scripts are Task 4.8. The account-ID guard is mandatory for a real plan; use the verified account ID privately, never commit it. Rebuild packages before planning and keep the exact packages and saved plan together until apply. Review all project restrictions and the remaining credit balance before any live action.

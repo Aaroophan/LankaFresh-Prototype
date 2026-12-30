@@ -1,4 +1,4 @@
-# Prototype architecture — Task 4.4
+# Prototype architecture — Task 4.5
 
 ## Scope and relationship to the target architecture
 
@@ -39,7 +39,7 @@ flowchart TD
     Publisher -.-> Logs
 ```
 
-Inventory (4.2), Order Management (4.3) and Outbox Publisher (4.4) application code are implemented, including atomic acceptance/outbox persistence, fenced publication claims and scheduled recovery. Cloud wiring and the test client remain planned. None of the AWS resources is deployed.
+Inventory (4.2), Order Management (4.3) and Outbox Publisher (4.4) application code are implemented, including atomic acceptance/outbox persistence, fenced publication claims and scheduled recovery. Cloud wiring is defined in Terraform (Task 4.5); the test client remains planned. None of the AWS resources is deployed.
 
 ## Boundaries and ownership
 
@@ -52,7 +52,7 @@ Inventory (4.2), Order Management (4.3) and Outbox Publisher (4.4) application c
 
 Order Management invokes Inventory through its application interface. It does not directly write inventory records. Inventory cannot directly write orders or outbox records.
 
-Each Lambda will be separately packaged with its own code and the common helper package. The entry point format is `<package>.handler.lambda_handler`; `python3.14` is the target runtime. Terraform packaging and IAM policies will be supplied in Task 4.5.
+Each Lambda is separately packaged with its own code and the common helper package. The entry point format is `<package>.handler.lambda_handler`; `python3.14` is the target runtime. Terraform wiring and scoped IAM policies are implemented; see `infrastructure-contract.md` for deployment configuration and verification boundaries.
 
 ## Order lifecycle (steps 1–7 implemented locally; 8 and cloud verification pending)
 

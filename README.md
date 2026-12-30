@@ -1,13 +1,11 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.4 — Transactional Outbox
+University of Moratuwa | Phase 3, Task 4.5 — Infrastructure as Code
 
 ## Status
 
-This is the **Task 4.4 implementation**, not a deployed application. It extends the verified Task 4.3 order acceptance/outbox persistence with stream-driven publication, conditional leases, EventBridge acknowledgement validation and scheduled publication recovery.
-
-All three Lambda applications are implemented. There are no provisionable AWS resources in Terraform yet. No live AWS writes are required. See `docs/outbox-publisher-contract.md`, `docs/order-management-contract.md` and `docs/inventory-contract.md`.
+This is the **Task 4.5 implementation**, not a deployed application. The three application packages are implemented, and the Terraform configuration defines the AWS infrastructure. No cloud resources have been created. See `docs/infrastructure-contract.md` for resource configuration and permissions; the CLI and deployment tooling are subsequent tasks.
 
 ## Objective
 
@@ -68,19 +66,21 @@ aws sts get-caller-identity
 
 If the login has expired, use `aws login --profile lanka-fresh` and repeat the identity check. Never commit the output of credential export, access keys, session tokens or the AWS configuration directory.
 
-## 4. Validate the Terraform foundation
+## 4. Build and validate the infrastructure locally
 
 ```powershell
+.\.venv\Scripts\python.exe scripts/package_lambdas.py
+.\.venv\Scripts\python.exe scripts/package_lambdas.py --check
 terraform -chdir=infrastructure fmt -check -recursive
-terraform -chdir=infrastructure init -backend=false
+terraform -chdir=infrastructure init -backend=false -lockfile=readonly
 terraform -chdir=infrastructure validate
 ```
 
 `init` downloads the provider from the Terraform registry; these commands do not provision AWS infrastructure. If the formatting check fails, run `terraform -chdir=infrastructure fmt -recursive` and recheck.
 
-The Terraform provider version is constrained to the 6.x series. Keep the generated `.terraform.lock.hcl` in Git after a successful local initialization. No lock file is fabricated in this scaffold.
+The packager creates three deterministic ZIPs and a source-hash manifest in ignored `build/lambdas/`. Terraform refuses stale or missing artifacts before planning. The existing AWS provider lock file is retained; no extra Terraform provider is required. Supply the verified account ID privately before a real plan, not in Git.
 
-**Do not run `terraform apply` or `terraform destroy` during Tasks 4.1–4.8.** The real resource configuration and deployment procedures will be added in Tasks 4.5 and 4.8. Live deployment belongs to Task 5.
+**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.5.** Task 4.8 will add deployment and cleanup tooling. Live cloud verification belongs to Task 5.
 
 ## 5. Project structure
 
@@ -102,11 +102,15 @@ LankaFresh-Prototype/
     variables.tf
     locals.tf
     terraform.tfvars.example
+    packaging.tf, lambda.tf, dynamodb.tf, iam.tf, cloudwatch.tf
+    apigateway.tf, eventbridge.tf, scheduler.tf, sqs.tf, outputs.tf
     README.md
+  build/lambdas/  # generated, ignored by Git
   data/
     inventory.json
   scripts/
     seed_inventory.py
+    package_lambdas.py
     README.md
   tests/
     unit/
@@ -116,6 +120,7 @@ LankaFresh-Prototype/
     inventory-contract.md
     order-management-contract.md
     outbox-publisher-contract.md
+    infrastructure-contract.md
     api-contract.md
     event-contract.md
     test-plan.md
@@ -150,15 +155,15 @@ No remote repository or push is required.
 | 4.1 | Project scaffolding | Verified by team on Windows; baseline d01076c |
 | 4.2 | Inventory context and synthetic data | Verified on Windows; baseline c5c759f |
 | 4.3 | Order Management context | Verified on Windows; baseline bfb1658 |
-| 4.4 | Transactional Outbox publisher and recovery | Implemented; offline verification supplied |
-| 4.5 | AWS infrastructure and IAM | Not implemented |
+| 4.4 | Transactional Outbox publisher and recovery | Verified on Windows; baseline f9a5a30 |
+| 4.5 | AWS infrastructure and IAM | Implemented; local Terraform validation pending |
 | 4.6 | API testing client | Not implemented |
 | 4.7 | Complete test suite | Not implemented |
 | 4.8 | Deployment and cleanup tooling, documentation | Not implemented |
 
 ## Completion of this step
 
-Run the full local test suite (expected 183 passing tests) and Terraform regression checks before committing Task 4.4. The optional inventory preview performs no AWS calls.
+Run the full local test suite (expected 204 passing tests) and the packaging/Terraform checks in section 4 before committing Task 4.5. The optional inventory preview performs no AWS calls.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest

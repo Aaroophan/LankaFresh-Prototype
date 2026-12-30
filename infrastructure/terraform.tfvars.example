@@ -6,5 +6,5 @@ project_prefix            = "lanka-fresh-prototype"
 log_retention_days        = 7
 recovery_interval_minutes = 5
 
-# Before live deployment, optionally pin your own verified AWS account ID.
+# Before a real plan/deployment, supply the verified AWS account ID privately.
 # expected_account_id = "REPLACE_WITH_YOUR_12_DIGIT_ACCOUNT_ID"

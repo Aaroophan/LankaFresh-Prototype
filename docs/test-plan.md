@@ -62,3 +62,13 @@ Unit tests accompany each implementation step. Task 4.7 consolidates the local s
 - Scheduled recovery, empty filtered pages, corrupt event isolation and scan failures.
 - Botocore Stubber checks DynamoDB and EventBridge request shapes. The actual Order Management and Inventory application code produces an accepted event for the publisher in an offline cross-context test. Fakes are not real DynamoDB, EventBridge or SQS.
 - Task 5 must verify deployed stream wiring, successful EventBridge routing to SQS, recovery after a controlled publication failure, and IAM policy enforcement.
+
+
+## Task 4.5 offline infrastructure coverage
+
+- Deterministic isolated ZIP contents, SHA-256 manifest, real handler imports from each archive, stale/missing/corrupted artifact detection, and source/shared-code change handling.
+- Targeted static assertions for table keys, runtime/environment variables, route auth and integration type, stream filter and response configuration, queue routing, recovery inputs, and IAM/account-guard invariants.
+- Inventory SDK timeout/retry configuration check, with all previous application tests retained.
+- The Task 4.1 scaffold resource-absence assertion is replaced by an infrastructure-presence check; tests do not run a real plan or apply.
+- Run the packager/check and Terraform fmt/init/validate on Windows; these do not create AWS resources.
+- Actual provider acceptance, resource creation permissions, Lambda integration, event delivery, Scheduler recovery and cleanup remain Task 5 evidence requirements.

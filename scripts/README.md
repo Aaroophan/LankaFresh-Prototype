@@ -1,10 +1,11 @@
-# Local scripts — Task 4.2
+# Local scripts — Task 4.5
 
-The synthetic inventory script is implemented. All other clients and provisioning scripts remain planned.
+The synthetic inventory script and offline Lambda packager are implemented. Client and live deployment scripts remain planned.
 
 | File | Planned step |
 |---|---|
 | seed_inventory.py | 4.2 (implemented; dry run by default) |
+| package_lambdas.py | 4.5 (implemented; offline ZIP build/check) |
 | place_order.py | 4.6 |
 | get_order.py | 4.6 |
 | inspect_inventory.py | 4.6 |
@@ -22,3 +23,13 @@ Future scripts should use the configured AWS credential-process profile through 
 ```
 
 This prints the five records without constructing an AWS session. Live seeding is deferred to Task 5. Explicit `--apply` mode requires an expected account ID and uses create-only conditional writes; rerunning it never resets existing stock.
+
+
+## Task 4.5 Lambda packaging
+
+```powershell
+.\.venv\Scripts\python.exe scripts/package_lambdas.py
+.\.venv\Scripts\python.exe scripts/package_lambdas.py --check
+```
+
+Creates or verifies the three ZIPs and `manifest.json` in `build/lambdas/`. Each archive contains only its own Python package and `lanka_fresh_common/`; AWS Lambda supplies Boto3 at runtime. No network calls or new dependencies. Do not commit generated packages. Rebuild before a real plan.

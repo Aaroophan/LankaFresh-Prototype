@@ -21,13 +21,13 @@ variable "aws_profile" {
 }
 
 variable "expected_account_id" {
-  description = "Optional 12-digit AWS account ID guard; set privately before Task 5."
+  description = "Required verified AWS account ID; set privately before a real plan or deployment."
   type        = string
-  default     = null
+  nullable    = false
 
   validation {
-    condition     = var.expected_account_id == null ? true : can(regex("^[0-9]{12}$", var.expected_account_id))
-    error_message = "If supplied, the expected AWS account ID must contain exactly 12 digits."
+    condition     = can(regex("^[0-9]{12}$", var.expected_account_id))
+    error_message = "The expected AWS account ID must contain exactly 12 digits."
   }
 }
 

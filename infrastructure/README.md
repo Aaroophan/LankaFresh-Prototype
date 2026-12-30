@@ -1,4 +1,4 @@
-# Terraform configuration — Task 4.5
+# Terraform configuration — Task 4.8
 
 This directory defines the complete infrastructure for the minimal synthetic-data order slice. It does not deploy by itself. AWS provider 6.x, the existing provider lock file, `ap-south-1`, and `lanka-fresh-terraform` remain the baseline.
 
@@ -20,8 +20,8 @@ The packager uses only the Python standard library. It writes three isolated ZIP
 
 ## Account guard and deployment boundary
 
-The `expected_account_id` variable is required for real plans and applies, and the AWS provider enforces the match with `allowed_account_ids`. Set it privately (e.g. `TF_VAR_expected_account_id` or an ignored `terraform.tfvars`) only when preparing Task 5. No account identifier or credential is embedded in Git. Local validation does not need that value.
+The `expected_account_id` variable is required for real plans and applies, and the AWS provider enforces the match with `allowed_account_ids`. Set it privately via `TF_VAR_expected_account_id` in Task 5. The approved runner refuses tfvars/overrides, alternate workspaces, nondefault resource prefixes and unexpected resource addresses. No account identifier or credential is embedded in Git. Local validation does not need that value.
 
-Keep the current Free Plan; stop on account restrictions instead of changing the plan or granting broad permissions. Do not run a real plan, apply or destroy during Task 4.5. Deployment tooling is Task 4.8, and actual AWS permissions and behavior are Task 5.
+Keep the current Free Plan; stop on account restrictions instead of changing the plan or granting broad permissions. Do not run a real plan, apply or destroy during Task 4.8. The runner in `scripts/deployment.py` enforces reviewed saved plans and configuration/cleanup verification; actual AWS permissions and behavior are Task 5. See `../docs/deployment-guide.md` for the runbook.
 
 See `../docs/infrastructure-contract.md` for the resources, permissions, outputs, and known limitations.

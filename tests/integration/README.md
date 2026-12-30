@@ -7,15 +7,15 @@ The suite exercises a real deployment, not mocks. **Do not run it live until Tas
 From the project root in PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest --lf-report task-4-7-offline.json
+.\.venv\Scripts\python.exe -m pytest --lf-report task-4-8-offline.json
 .\.venv\Scripts\python.exe -m pytest tests/integration -q
 ```
 
-The default test path is `tests/unit`. Expect 261 passes offline and 12 skips when explicitly collecting the integration folder without opt-in. The pytest configuration protects offline runs using synthetic AWS credentials and blocking in-process networking; this is a test guard, not an OS sandbox. `--lf-report` writes a new JSON file under ignored `evidence/raw/`. Use a new name each time.
+The default test path is `tests/unit`. Expect 313 passes offline and 12 skips when explicitly collecting the integration folder without opt-in. The pytest configuration protects offline runs using synthetic AWS credentials and blocking in-process networking; this is a test guard, not an OS sandbox. `--lf-report` writes a new JSON file under ignored `evidence/raw/`. Use a new name each time.
 
 ## Task 5 prerequisites
 
-- Complete Task 4.8 and pass the deployment preflight. Confirm Free Plan/credits, Mumbai region, approved resource names and current temporary credentials privately.
+- Complete local Task 4.8 verification and pass the Task 5 deployment preflight. Confirm Free Plan/credits, Mumbai region, approved resource names and current temporary credentials privately.
 - Deploy and seed the dedicated synthetic prototype using the reviewed procedure. Run the acceptance suite before manual demos that change its required stock. Rice (`PROD-001`), Bread (`PROD-004`) and Tea (`PROD-005`) must have respectively 100, 5 and 0 available units and no reservations. Run alone, without other concurrent demo clients.
 - Confirm the expected account ID privately and use the existing `lanka-fresh-terraform` credential-process profile. The suite reads only trusted Terraform output JSON (or local Terraform outputs), and validates account, region, endpoint and names with the existing operator client.
 - The operator must have the existing CLI permissions (`sts:GetCallerIdentity`, `execute-api:Invoke`, `dynamodb:GetItem`, `sqs:ReceiveMessage`), plus `logs:FilterLogEvents` on the Order Management and Outbox Publisher log groups. Do not broaden Lambda roles for operator verification.
@@ -46,7 +46,7 @@ T08 and T11 have offline fault-injection coverage, but deployed failures require
 | T11 | Review a temporary publication failure on the isolated prototype (e.g. scoped publisher denial for the target bus only), then restore its original access and observe the existing scheduled recovery. Do not change event payloads or delete outbox records. | Accepted order and durable pending/leased outbox during failure; original event identity becomes `PUBLISHED` and is independently observed via SQS after restoration. |
 | T15 | After capturing all evidence, use the reviewed Task 4.8 cleanup procedure against the verified account and this deployment only. | Reviewed destroy/cleanup result and confirmation of no remaining prototype resources; inspect remaining credits. |
 
-Fault injection and rollback details must be reviewed in Task 5 against the actual deployed IAM/resource identifiers. Do not make temporary policy changes now. If live fault injection is not safe or permitted under the Free Plan, record the limitation explicitly; offline simulated recovery is not live evidence.
+Fault injection and rollback procedures are now documented in `docs/operational-runbook.md` and must be reviewed in Task 5 against the actual deployed IAM/resource identifiers. The reviewed-plan and cleanup commands are in `docs/deployment-guide.md`. Do not make temporary policy changes now. If live fault injection is not safe or permitted under the Free Plan, record the limitation explicitly; offline simulated recovery is not live evidence.
 
 ## Report interpretation
 

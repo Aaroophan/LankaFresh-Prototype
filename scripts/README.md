@@ -1,16 +1,17 @@
-# Local scripts — Task 4.7
+# Local scripts — Task 4.8
 
-The synthetic inventory script, offline Lambda packager and unified prototype client are implemented. Deployment and cleanup scripts remain planned.
+The synthetic inventory script, offline Lambda packager, unified prototype client and deployment operator are implemented. Live execution is Task 5.
 
-| File | Planned step |
+| File | Step |
 |---|---|
 | seed_inventory.py | 4.2 (implemented; dry run by default) |
 | package_lambdas.py | 4.5 (implemented; offline ZIP build/check) |
 | prototype_client.py | 4.6 (preview, signed POST/GET, read-only record inspection, SQS verification, demo and evidence export) |
-| deploy.ps1 | 4.8 |
-| cleanup.ps1 | 4.8 |
+| deployment.py | 4.8 (preflight, reviewed create/destroy plans, verification) |
+| deployment_checks.py | 4.8 (read-only AWS configuration and cleanup checks) |
+| deployment.ps1 | 4.8 (optional PowerShell 5.1 wrapper) |
 
-Future scripts should use the configured AWS credential-process profile through the standard SDK/CLI credential chain. They must not contain permanent credentials or account-specific secrets. Live scripts must be explicit about the resources they modify.
+Live scripts use the configured AWS credential-process profile through the standard SDK/CLI credential chain. They contain no permanent credentials or account-specific secrets.
 
 
 ## Task 4.2 safe preview
@@ -44,3 +45,21 @@ No Terraform state, AWS session or HTTP request is required for preview. The sin
 ## Task 4.7 offline regression and acceptance
 
 No additional script or dependency is required for test execution. Run `.\.venv\Scripts\python.exe -m pytest --lf-report task-4-7-offline.json` and explicitly select `tests/integration -q` without the live flag to verify the skip gate. The future live suite reuses `prototype_client.py` and requires verified account, pristine seed data and a new report file. See `tests/integration/README.md`; do not use `--lf-live` until Task 5.
+
+## Task 4.8 deployment preparation
+
+```powershell
+.\.venv\Scripts\python.exe scripts/deployment.py --help
+.\.venv\Scripts\python.exe scripts/deployment.py local-check
+```
+
+The single runner replaces separate planned deployment and cleanup scripts so
+both use the same scope/account guard, package checks and review logic. It
+does not install Terraform providers; run the existing readonly init first.
+Live commands are `preflight`, `plan`, `show-plan`, `apply`, `verify`,
+`destroy-plan`, `destroy-apply`, `verify-cleanup`. They require `--live`,
+`--run-id`, and the verified account supplied privately in
+`TF_VAR_expected_account_id`. Creation also requires manual Free Plan and
+credit confirmation; apply/destroy requires the reviewed plan SHA-256.
+Never share the private saved plan or state. Use the exact Task 5 workflow
+in `docs/deployment-guide.md`; do not run live commands in Task 4.8.

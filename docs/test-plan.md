@@ -113,3 +113,21 @@ The opt-in `tests/integration/test_aws_acceptance.py` contains 12 deployed-servi
 Run the offline command with `--lf-report task-4-7-offline.json`; report files are stored under ignored `evidence/raw/`, never overwritten. Each result includes test identity, phase outcome and duration; the summary distinguishes offline from live, selected tests from unexecuted tests, failures from skips. See `tests/integration/README.md` for exact commands, the seven-POST limit, pristine seed requirements, live permission requirements, controlled fault and cleanup gates. Never label a skip, mock, partial selection, unobserved event or incomplete report as a live pass.
 
 Task 4.7 changes only tests and documentation. Terraform, application code, IAM configuration and dependencies are unchanged. Task 4.8 supplies deployment and cleanup tooling. Actual AWS results remain pending.
+
+## Task 4.8 deployment preparation checks
+
+The 52 new offline tests exercise the exact 42-resource address set, plan
+action/variable/drift rejection, credit/account/live gates, state identity
+checks, immutable reviewed-plan hashes, state/config/package fingerprints,
+name collision checks, one-use application, scoped partial cleanup, exclusive
+evidence and independent resource absence/configuration checks. Simulated
+Terraform plan and AWS responses exercise the runner; Botocore Stubber
+checks real SDK request models for discovery and not-found vs access denied.
+They do not prove actual Terraform CLI semantics or AWS availability.
+Run the full 313-case regression suite and verify 12 live skips.
+
+T08/T11 procedures and rollback are specified in `operational-runbook.md`.
+T15 requires a reviewed scoped destroy plan and actual independent
+`verify-cleanup` result plus console and Billing checks. Keep all fifteen
+acceptance cases in the Task 5 traceability record, mark unexecuted or blocked
+cases honestly. None of these live results has been obtained in Task 4.8.

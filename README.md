@@ -1,11 +1,11 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.7 — Acceptance Testing
+University of Moratuwa | Phase 3, Task 4.8 — Deployment-ready source
 
 ## Status
 
-This is the **Task 4.7 implementation**, not a deployed application. The application, Terraform definitions, operator CLI, offline regression suite and opt-in AWS acceptance suite are implemented. No cloud resources have been created. See `docs/test-plan.md` and `tests/integration/README.md`; deployment and cleanup tooling remain Task 4.8.
+This is the **completed Task 4 implementation**, not a deployed application. The three Lambda packages, Terraform definitions, operator CLI, offline regression suite, opt-in AWS acceptance tests and reviewed-plan deployment/cleanup tooling are implemented. No cloud resources have been created. Local validation is required on the team PC. Follow `docs/deployment-guide.md` for Task 5 and `docs/operational-runbook.md` for recovery and cleanup.
 
 ## Objective
 
@@ -58,7 +58,7 @@ $env:AWS_PROFILE = "lanka-fresh-terraform"
 $env:AWS_REGION = "ap-south-1"
 ```
 
-Optional read-only verification:
+Optional read-only verification during Task 5:
 
 ```powershell
 aws sts get-caller-identity
@@ -80,7 +80,7 @@ terraform -chdir=infrastructure validate
 
 The packager creates three deterministic ZIPs and a source-hash manifest in ignored `build/lambdas/`. Terraform refuses stale or missing artifacts before planning. The existing AWS provider lock file is retained; no extra Terraform provider is required. Supply the verified account ID privately before a real plan, not in Git.
 
-**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.7.** Task 4.8 will add deployment and cleanup tooling. Live cloud verification belongs to Task 5.
+**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.8.** Use `scripts/deployment.py local-check` for the offline preparation. The guarded plan/review/apply, live tests and cleanup are for Task 5 only.
 
 ## 5. Project structure
 
@@ -112,6 +112,7 @@ LankaFresh-Prototype/
     seed_inventory.py
     package_lambdas.py
     prototype_client.py
+    deployment.py, deployment_checks.py, deployment.ps1
     README.md
   tests/
     conftest.py
@@ -128,6 +129,7 @@ LankaFresh-Prototype/
     test-plan.md
     testing-client.md
     deployment-guide.md
+    operational-runbook.md
     implementation-status.md
   evidence/
     README.md
@@ -161,23 +163,47 @@ No remote repository or push is required.
 | 4.4 | Transactional Outbox publisher and recovery | Verified on Windows; baseline f9a5a30 |
 | 4.5 | AWS infrastructure and IAM | Verified on Windows; baseline b0d64e9 |
 | 4.6 | API testing client | Verified on Windows; baseline c16230b |
-| 4.7 | Complete test suite | Offline regression and opt-in live acceptance implemented; live execution pending |
-| 4.8 | Deployment and cleanup tooling, documentation | Not implemented |
+| 4.7 | Complete test suite | Verified on Windows; baseline 4ebde9a; live execution pending |
+| 4.8 | Deployment and cleanup tooling, documentation | Implemented; offline verification supplied; Windows verification pending |
 
-## Completion of this step
-
-Run the offline suite, save a new report and verify the live-test gate. These commands do not contact AWS. Choose a different report filename if the file already exists.
+## Task 4.8 completion checks (no live AWS)
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest --lf-report task-4-7-offline.json
+terraform -chdir=infrastructure init -backend=false -lockfile=readonly
+.\.venv\Scripts\python.exe scripts/deployment.py --help
+.\.venv\Scripts\python.exe scripts/deployment.py local-check
+.\.venv\Scripts\python.exe -m pytest --lf-report task-4-8-offline.json
 .\.venv\Scripts\python.exe -m pytest tests/integration -q
-Get-Content evidence\raw\task-4-7-offline.json -Raw | ConvertFrom-Json | Select-Object mode, complete, exitCode, counts
-git check-ignore evidence/raw/task-4-7-offline.json
-.\.venv\Scripts\python.exe scripts/package_lambdas.py --check
-terraform -chdir=infrastructure fmt -check -recursive
-terraform -chdir=infrastructure validate
+Get-Content evidence\raw\task-4-8-offline.json -Raw | ConvertFrom-Json | Select-Object mode, complete, exitCode, counts
+git check-ignore evidence/raw/task-4-8-offline.json
 ```
 
-Expect 261 passing offline cases and 12 skipped integration cases without `--lf-live`. Reports store test identities, outcomes and timings, not credential or log contents. A skipped case is not proof of cloud behaviour.
+Expect 313 offline passes and 12 integration skips without live opt-in. Use
+a new report filename if needed. On a machine with the existing provider
+installed, `local-check` builds and checks the ZIPs, tests tool availability,
+checks Terraform formatting and validates configuration. It does not run the
+test suite itself, authenticate to AWS, plan or create resources.
 
-Do not enable `--lf-live`, seed live inventory, run a real Terraform plan/apply/destroy or run the operator CLI with `--live` until Task 5. See `tests/integration/README.md` for the future live command, prerequisites and fault/cleanup checks. See `docs/implementation-status.md` for preparation verification and limitations.
+## Task 5 (after local approval only)
+
+Read `docs/deployment-guide.md` from start to finish. The unified deployment
+runner and optional PowerShell wrapper require explicit live opt-in, a fixed
+account/profile/region, manually confirmed Free Plan credits for creation,
+a private saved plan, full human review and exact SHA-256 approval for apply
+or destruction. Its configuration verifier and independent cleanup check
+do not replace the live acceptance tests.
+
+The project requires no paid-plan upgrade, no personal expenditure, and no
+new provider or Python dependencies. Do not execute `--live`, `--lf-live`,
+or `seed_inventory.py --apply` now. There are 12 automated live acceptance
+tests and three manual evidence gates (T08, T11, T15), all still pending.
+See `docs/operational-runbook.md` and `tests/integration/README.md` for the
+controlled procedure and limitations.
+
+## Source archive
+
+After committing and verifying the final source, use
+`git archive --format=zip --prefix=LankaFresh-Prototype/ --output=../LankaFresh-Prototype.zip HEAD`.
+The source ZIP excludes ignored builds, credentials, local Terraform state,
+provider downloads and raw evidence. Retain the provider lock file. Submit
+redacted deployment evidence separately after Task 5.

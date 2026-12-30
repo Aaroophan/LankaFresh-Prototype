@@ -222,3 +222,47 @@ The team verified all 257 Task 4.6 offline tests and operator preview, package c
 Preparation environment Python 3.13.5; no Terraform CLI available. The existing Terraform definitions, runtime code and dependencies are unchanged. Test fakes and skipped live cases do not establish cloud behavior. T08/T11 deployed fault scenarios and T15 cleanup remain manual live evidence gates. The live suite assumes one operator and pristine synthetic stock and never resets data. See `tests/integration/README.md` before Task 5.
 
 Next step: **4.8 — Deployment and Cleanup Tooling**, after Windows verification of this patch.
+
+# Task 4.8 — Deployment Preparation and Documentation
+
+Task 4.7 was verified by the team on Windows: 261 offline passes, 12 live
+skips, complete offline report (exit 0), package integrity, Terraform
+format/validate and clean GitHub commit `4ebde9a`.
+
+## Delivered
+
+- Unified deployment and cleanup operator, optional Windows PowerShell wrapper.
+- Manual Free Plan/credit confirmation, explicit account and live opt-in,
+  fixed Mumbai deployment, default local workspace, collision detection.
+- Exact 42-address create plan and tracked-subset delete plan validation;
+  human-reviewed SHA-256 approval of saved plan, configuration/package/state
+  fingerprints, one-use apply-attempt record.
+- Independent AWS configuration verification and exact-name/ID absence check.
+- Operational runbook with scoped reversible T08/T11 manual failure gates,
+  Task 5 seed/acceptance/recording/cleanup order and evidence index.
+- Clean source archive with genuine provider lock, no raw evidence or secrets.
+- 52 new offline deployment safety and verification cases.
+
+## Verification and limitations
+
+| Check | Result |
+|---|---|
+| GitHub baseline | `4ebde9a92423584ed7b3532ac831f5e6374479b4`; all reconstructed top-level blob/subtree hashes matched |
+| Python | 3.13.5 in preparation environment |
+| Offline tests | 313 passed (261 existing + 52 new) |
+| Integration default-off | 12 skipped; no AWS calls |
+| Deployment verification | Simulated plan/apply and AWS responses; Botocore Stubber checked discovery request models |
+| AWS resources / creation, IAM, runtime and delivery | Not deployed or tested; Task 5 |
+| Terraform CLI / PowerShell | Not installed in preparation environment; local verification pending |
+| Source / application / infrastructure definitions | No Lambda code, Terraform resource, provider or dependency change |
+
+The manual credit gate cannot read Billing or enforce a financial cap. The
+script checks known resources and addresses, not account-wide inventory. A
+strict configuration verifier may stop on provider/service normalization,
+drift, permission errors or eventual consistency; investigate rather than
+silently accepting differences. Fault injection is deliberately not automatic,
+and no live failure result or cleanup result is claimed. The source archive
+does not contain deployed resources, generated ZIPs or unredacted evidence.
+
+Next: **Task 5 — Prototype Deployment and Testing**, only after the team
+verifies Task 4.8 locally and rechecks the current Free Plan.

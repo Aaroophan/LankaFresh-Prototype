@@ -1,13 +1,13 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.3 — Order Management Context
+University of Moratuwa | Phase 3, Task 4.4 — Transactional Outbox
 
 ## Status
 
-This is the **Task 4.3 implementation**, not a deployed application. It extends the verified Task 4.2 Inventory context with order intent persistence, REST API handling, reservation coordination, atomic acceptance/outbox persistence and pending-order recovery.
+This is the **Task 4.4 implementation**, not a deployed application. It extends the verified Task 4.3 order acceptance/outbox persistence with stream-driven publication, conditional leases, EventBridge acknowledgement validation and scheduled publication recovery.
 
-Inventory and Order Management are implemented. The Outbox Publisher still deliberately raises `NotImplementedError`; publication/recovery of events is Task 4.4. There are no provisionable AWS resources in Terraform yet. No live AWS writes are required. See `docs/order-management-contract.md` and `docs/inventory-contract.md`.
+All three Lambda applications are implemented. There are no provisionable AWS resources in Terraform yet. No live AWS writes are required. See `docs/outbox-publisher-contract.md`, `docs/order-management-contract.md` and `docs/inventory-contract.md`.
 
 ## Objective
 
@@ -94,7 +94,7 @@ LankaFresh-Prototype/
   src/
     order_management/  # handler, models, repository, service, Inventory client
     inventory/    # handler, models, DynamoDB repository
-    outbox_publisher/
+    outbox_publisher/  # handler, models, repository, service, EventBridge client
     lanka_fresh_common/
   infrastructure/
     versions.tf
@@ -115,6 +115,7 @@ LankaFresh-Prototype/
     architecture.md
     inventory-contract.md
     order-management-contract.md
+    outbox-publisher-contract.md
     api-contract.md
     event-contract.md
     test-plan.md
@@ -148,8 +149,8 @@ No remote repository or push is required.
 |---|---|---|
 | 4.1 | Project scaffolding | Verified by team on Windows; baseline d01076c |
 | 4.2 | Inventory context and synthetic data | Verified on Windows; baseline c5c759f |
-| 4.3 | Order Management context | Implemented; offline verification supplied |
-| 4.4 | Transactional Outbox publisher and recovery | Acceptance persistence implemented in 4.3; publisher pending |
+| 4.3 | Order Management context | Verified on Windows; baseline bfb1658 |
+| 4.4 | Transactional Outbox publisher and recovery | Implemented; offline verification supplied |
 | 4.5 | AWS infrastructure and IAM | Not implemented |
 | 4.6 | API testing client | Not implemented |
 | 4.7 | Complete test suite | Not implemented |
@@ -157,7 +158,7 @@ No remote repository or push is required.
 
 ## Completion of this step
 
-Run the full local test suite (expected 117 passing tests) and Terraform regression checks before committing Task 4.3. The optional inventory preview performs no AWS calls.
+Run the full local test suite (expected 183 passing tests) and Terraform regression checks before committing Task 4.4. The optional inventory preview performs no AWS calls.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest

@@ -107,3 +107,33 @@ The team verified all 54 Task 4.2 tests on Python 3.14.3 / Windows, five seed re
 Order IDs derive from a globally scoped academic idempotency key. Order acceptance and the outbox record are persisted in Task 4.3; Task 4.4 implements the asynchronous publisher and its recovery. The simple filtered recovery scan is intentionally restricted to the small prototype scope, with no persistent scan checkpoint. The HTTP interface is Lambda-side; API Gateway IAM authorisation and scheduled invocation are not yet deployed. The fakes simulate specific transactions rather than evaluate actual DynamoDB expressions. See `order-management-contract.md` for timeout and IAM handoff requirements.
 
 Next step: **4.4 — Transactional Outbox**, after the team verifies Task 4.3 locally.
+
+# Task 4.4 — Transactional Outbox
+
+The team verified 117 Task 4.3 tests on Windows/Python 3.14.3, Terraform formatting/validation and pushed `bfb1658`.
+
+## Delivered
+
+- Stream and scheduled publisher entry points, strict event mapping, conditional claims and token-fenced finalization/release.
+- Explicit per-entry acknowledgement validation, bus existence safeguard, recoverable ambiguous outcomes and at-least-once event identity.
+- Paginated pending/expired lease recovery and partial stream batch reporting.
+- New offline tests and the `outbox-publisher-contract.md` infrastructure handoff.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Baseline | GitHub `bfb165805643714786389edb1185e1e6c17c0d2b`; pre-existing modified file hashes verified before patch |
+| Python | 3.13.5 in preparation environment |
+| Offline tests | 183 passed (117 existing, 66 new) |
+| Transaction and publication behavior | Lock-protected fake and simulated EventBridge; real order and inventory application code in cross-context test |
+| SDK models | Botocore Stubber |
+| Live AWS | No calls, no deployment |
+| Terraform | Unchanged; fmt/validate on team PC |
+| Windows/Python 3.14.3 | Task 4.4 verification pending |
+
+## Design refinements and limitations
+
+One event per send, 120-second claim lease, UUID fencing token, 90-second proposed Lambda timeout, 30-second remaining-time guard, five-minute recovery schedule, and filtered scan for the small prototype. `PUBLISHED` records a validated EventBridge acknowledgement, not SQS delivery. No automatic deletion, including published rows in this prototype. The event contract is unchanged; `eventBridgeEventId`, `leaseToken` and optional `lastErrorCode` are publisher-owned metadata. Duplicate external delivery remains possible after an ambiguous send or failed finalization. The real AWS stream, Scheduler and IAM wiring are Task 4.5; real behavior is Task 5.
+
+Next step: **4.5 — Infrastructure as Code**, after local verification.

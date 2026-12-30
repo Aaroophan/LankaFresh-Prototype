@@ -1,4 +1,4 @@
-# Prototype architecture — Task 4.3
+# Prototype architecture — Task 4.4
 
 ## Scope and relationship to the target architecture
 
@@ -39,7 +39,7 @@ flowchart TD
     Publisher -.-> Logs
 ```
 
-Inventory (4.2) and Order Management (4.3) application code are implemented, including atomic acceptance/outbox persistence. The publisher, cloud wiring and test client remain planned. None of the AWS resources is deployed.
+Inventory (4.2), Order Management (4.3) and Outbox Publisher (4.4) application code are implemented, including atomic acceptance/outbox persistence, fenced publication claims and scheduled recovery. Cloud wiring and the test client remain planned. None of the AWS resources is deployed.
 
 ## Boundaries and ownership
 
@@ -54,7 +54,7 @@ Order Management invokes Inventory through its application interface. It does no
 
 Each Lambda will be separately packaged with its own code and the common helper package. The entry point format is `<package>.handler.lambda_handler`; `python3.14` is the target runtime. Terraform packaging and IAM policies will be supplied in Task 4.5.
 
-## Order lifecycle (steps 1–6 implemented; 7–8 pending)
+## Order lifecycle (steps 1–7 implemented locally; 8 and cloud verification pending)
 
 1. Validate a single-SKU order and idempotency identity.
 2. Persist a stable order intent (`PENDING_STOCK`).
@@ -82,4 +82,4 @@ No payment is collected and no stock is physically handed over. A reservation de
 
 Single-SKU orders, a single synthetic stock location, IAM-signed API calls, and an SQS verification queue are intentional simplifications. The subsequent payment/loyalty Saga, POS, ERP, storefronts, customer identity platform, fulfilment and independent `StockReserved` event publication are excluded. These exclusions do not change the production architecture.
 
-See `api-contract.md` for the implemented Lambda-side HTTP interface, `event-contract.md` for the persisted event and future publication contract, and `inventory-contract.md` and `order-management-contract.md` for the implemented internal interfaces. A definitive rejection is persisted under the same stable order ID, preventing a later retry from turning a rejected order into a reservation. A new order identity is required after rejection. This is a prototype design refinement; release, handover and the payment Saga remain excluded.
+See `api-contract.md` for the implemented Lambda-side HTTP interface, `event-contract.md` for the persisted event and publication contract, and `inventory-contract.md`, `order-management-contract.md` and `outbox-publisher-contract.md` for the implemented internal interfaces. A definitive rejection is persisted under the same stable order ID, preventing a later retry from turning a rejected order into a reservation. A new order identity is required after rejection. This is a prototype design refinement; release, handover and the payment Saga remain excluded.

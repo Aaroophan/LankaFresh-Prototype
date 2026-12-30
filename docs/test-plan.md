@@ -51,4 +51,14 @@ Unit tests accompany each implementation step. Task 4.7 consolidates the local s
 - Synchronous Inventory response identity checks, invocation errors and unknown outcomes; no false stock rejection.
 - Forced concurrent acceptance, competing orders, transaction failure and lost responses before and after commits.
 - Scheduled pending-order recovery, paginated/empty filtered pages, corrupted record isolation and remaining-time guard.
-- Exact SDK request-model checks using Botocore Stubber; no actual AWS calls. Event publication tests remain Task 4.4, real infrastructure verification Task 5.
+- Exact SDK request-model checks using Botocore Stubber; no actual AWS calls. Real infrastructure verification remains Task 5.
+
+## Task 4.4 offline Transactional Outbox coverage
+
+- Real Order Management outbox schema mapped to the documented Detail contract; strict validation, integer normalization and stable domain identity.
+- Conditional claims, concurrent publisher protection, stale token fencing, explicit rejection and expired lease recovery.
+- Missing bus check, one-entry PutEvents response validation, ambiguous transport results, lost claim and finalization responses.
+- Stream INSERT notification handling, duplicate replay, ignored MODIFY/REMOVE, partial failures using sequence numbers, remaining-time guard.
+- Scheduled recovery, empty filtered pages, corrupt event isolation and scan failures.
+- Botocore Stubber checks DynamoDB and EventBridge request shapes. The actual Order Management and Inventory application code produces an accepted event for the publisher in an offline cross-context test. Fakes are not real DynamoDB, EventBridge or SQS.
+- Task 5 must verify deployed stream wiring, successful EventBridge routing to SQS, recovery after a controlled publication failure, and IAM policy enforcement.

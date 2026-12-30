@@ -1,6 +1,6 @@
-# Domain event — OrderPlaced (Task 4.3 persistence contract)
+# Domain event — OrderPlaced (Task 4.4 publication contract)
 
-Task 4.3 atomically persists the event intent on order acceptance. The actual EventBridge publisher and publication recovery are Task 4.4. No event has yet been published to AWS.
+Task 4.3 atomically persists the event intent on order acceptance. Task 4.4 implements the EventBridge publisher and publication recovery; the wire envelope is unchanged. No event has yet been published to AWS.
 
 | EventBridge field | Value |
 |---|---|
@@ -50,6 +50,10 @@ The outbox record is committed atomically with acceptance and is recoverable unt
 | payload | Map with `orderId`, `customerId`, `productId`, integer `quantity`, `reservationId`, `status` |
 | status | Initially `PENDING` |
 | attemptCount | Initially `0` |
-| leaseUntil, publishedAt | Absent until publisher claims or publishes |
+| leaseUntil, leaseToken | Present only during `PUBLISHING`; integer epoch seconds and unique claim token |
+| publishedAt, eventBridgeEventId | Present only after a successful EventBridge entry and durable finalization |
+| lastErrorCode | Optional definitive rejection code, removed on publication |
 
-Task 4.4 must construct the Detail envelope shown above, normalize DynamoDB Decimal values to JSON integers, preserve the stored domain event ID and occurrence time, and map `schemaVersion` to `version`. `aggregateVersion` and `causationId` are additional stored metadata, not required public Detail fields. The publisher owns claim/lease and publication status transitions. Do not overwrite, expire or delete unpublished records; do not create a second event ID on retry.
+Task 4.4 constructs the Detail envelope shown above, normalizes DynamoDB Decimal values to JSON integers, preserves the stored domain event ID and occurrence time, and maps `schemaVersion` to `version`. `aggregateVersion` and `causationId` are additional stored metadata, not required public Detail fields. The publisher owns claim/lease and publication status transitions. Do not overwrite, expire or delete unpublished records; do not create a second event ID on retry.
+
+See `outbox-publisher-contract.md` for conditional state transitions, stream and scheduled invocation contracts, acknowledgement checks and infrastructure requirements. `PUBLISHED` means the publisher recorded a validated `PutEvents` acknowledgement, not SQS receipt. The external EventBridge-generated ID is recorded for correlation only; consumers must deduplicate by Detail `eventId`.

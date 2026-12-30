@@ -55,7 +55,7 @@ The scan is deliberately simple for the small academic dataset (planned 100 orde
 - Standard Lambda CloudWatch logging permissions. Order IDs and statuses are logged; do not log credentials or full customer payloads.
 - Configure REST proxy routes `POST /orders` and `GET /orders/{orderId}` with `AWS_IAM` authorisation, and Scheduler target input exactly `{"action":"recover_pending_orders"}`.
 - The Order Management SDK clients use bounded connection/read timeouts and SDK attempts (DynamoDB: 2s connect, 3s read, 2 total attempts; Inventory invocation: 2s connect, 15s read, 1 total attempt). Configure Order Management timeout at least 120 seconds for scheduled recovery, ensure Inventory timeout/SDK retry settings are aligned, and tune in Task 5. A REST integration timeout can precede Lambda completion; retries must use the same idempotency key. No strict production latency claim is made.
-- Configure Order Outbox table partition key `eventId` and its stream in Task 4.5. The exact outbox schema and event mapping are in `event-contract.md`. No publication happens in Task 4.3.
+- Configure Order Outbox table partition key `eventId` and its stream in Task 4.5. The exact outbox schema and event mapping are in `event-contract.md`. Task 4.4 implements publication separately; see `outbox-publisher-contract.md`.
 
 See AWS documentation for [Lambda Invoke](https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html), [DynamoDB transactions](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html) and [transaction IAM permissions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html).
 

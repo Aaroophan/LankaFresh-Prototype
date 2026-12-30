@@ -1,4 +1,4 @@
-# Prototype architecture — baseline
+# Prototype architecture — Task 4.2
 
 ## Scope and relationship to the target architecture
 
@@ -39,7 +39,7 @@ flowchart TD
     Publisher -.-> Logs
 ```
 
-All components in this diagram are planned; none is deployed by Task 4.1.
+Inventory application code is implemented in Task 4.2. Other application components remain planned. None of the AWS resources is deployed.
 
 ## Boundaries and ownership
 
@@ -82,4 +82,4 @@ No payment is collected and no stock is physically handed over. A reservation de
 
 Single-SKU orders, a single synthetic stock location, IAM-signed API calls, and an SQS verification queue are intentional simplifications. The subsequent payment/loyalty Saga, POS, ERP, storefronts, customer identity platform, fulfilment and independent `StockReserved` event publication are excluded. These exclusions do not change the production architecture.
 
-See `api-contract.md` and `event-contract.md` for the planned external interfaces. Implementation details will be refined and tested in the corresponding tasks.
+See `api-contract.md` and `event-contract.md` for the planned external interfaces, and `inventory-contract.md` for the implemented internal reservation interface and decision record. A definitive rejection is persisted under the same stable order ID, preventing a later retry from turning a rejected order into a reservation. A new order identity is required after rejection. This is a prototype design refinement; release, handover and the payment Saga remain excluded.

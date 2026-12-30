@@ -1,0 +1,32 @@
+[
+  {
+    "productId": "PROD-001",
+    "productName": "Rice 1 kg",
+    "locationId": "STORE-001",
+    "onHandQuantity": 100
+  },
+  {
+    "productId": "PROD-002",
+    "productName": "Sugar 1 kg",
+    "locationId": "STORE-001",
+    "onHandQuantity": 50
+  },
+  {
+    "productId": "PROD-003",
+    "productName": "Milk 1 L",
+    "locationId": "STORE-001",
+    "onHandQuantity": 20
+  },
+  {
+    "productId": "PROD-004",
+    "productName": "Bread",
+    "locationId": "STORE-001",
+    "onHandQuantity": 5
+  },
+  {
+    "productId": "PROD-005",
+    "productName": "Tea 200 g",
+    "locationId": "STORE-001",
+    "onHandQuantity": 0
+  }
+]

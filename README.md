@@ -1,13 +1,13 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.1 — Project Scaffolding
+University of Moratuwa | Phase 3, Task 4.2 — Inventory Context
 
 ## Status
 
-This is the **Task 4.1 baseline**, not a deployed application. It contains the project structure, Python packaging and dependencies, shared helpers, Terraform provider configuration, planned interface documentation and local scaffold tests.
+This is the **Task 4.2 implementation**, not a deployed application. It extends the verified Task 4.1 scaffold with the Inventory Lambda, conditional DynamoDB reservation decisions, synthetic inventory data, a guarded seeding script and offline tests.
 
-The three Lambda entry points deliberately raise `NotImplementedError`. There are no provisionable AWS resources in the Terraform configuration yet. Inventory, order processing, outbox publication and cloud infrastructure are implemented in subsequent tasks.
+The Inventory Lambda is implemented. Order Management and the Outbox Publisher still deliberately raise `NotImplementedError`. There are no provisionable AWS resources in Terraform yet. No live AWS writes are required for this task. See `docs/inventory-contract.md` for the internal interface.
 
 ## Objective
 
@@ -80,7 +80,7 @@ terraform -chdir=infrastructure validate
 
 The Terraform provider version is constrained to the 6.x series. Keep the generated `.terraform.lock.hcl` in Git after a successful local initialization. No lock file is fabricated in this scaffold.
 
-**Do not run `terraform apply` or `terraform destroy` during Task 4.1.** The real resource configuration and deployment procedures will be added in Tasks 4.5 and 4.8. Live deployment belongs to Task 5.
+**Do not run `terraform apply` or `terraform destroy` during Tasks 4.1–4.8.** The real resource configuration and deployment procedures will be added in Tasks 4.5 and 4.8. Live deployment belongs to Task 5.
 
 ## 5. Project structure
 
@@ -93,7 +93,7 @@ LankaFresh-Prototype/
   .gitattributes
   src/
     order_management/
-    inventory/
+    inventory/    # handler, models, DynamoDB repository
     outbox_publisher/
     lanka_fresh_common/
   infrastructure/
@@ -103,13 +103,17 @@ LankaFresh-Prototype/
     locals.tf
     terraform.tfvars.example
     README.md
+  data/
+    inventory.json
   scripts/
+    seed_inventory.py
     README.md
   tests/
     unit/
     integration/
   docs/
     architecture.md
+    inventory-contract.md
     api-contract.md
     event-contract.md
     test-plan.md
@@ -141,8 +145,8 @@ No remote repository or push is required.
 
 | Step | Scope | State |
 |---|---|---|
-| 4.1 | Project scaffolding | Baseline supplied; verify locally |
-| 4.2 | Inventory context and synthetic data | Not implemented |
+| 4.1 | Project scaffolding | Verified by team on Windows; baseline d01076c |
+| 4.2 | Inventory context and synthetic data | Implemented; offline verification supplied |
 | 4.3 | Order Management context | Not implemented |
 | 4.4 | Transactional Outbox | Not implemented |
 | 4.5 | AWS infrastructure and IAM | Not implemented |
@@ -152,6 +156,13 @@ No remote repository or push is required.
 
 ## Completion of this step
 
-The scaffold is complete when the Python environment installs successfully, all local scaffold tests pass, and Terraform initialization and validation succeed on the team's machine. No AWS resources need to be created.
+Run the full local test suite and preview the synthetic records before committing Task 4.2. The preview performs no AWS calls.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe scripts/seed_inventory.py
+```
+
+Do not pass `--apply` to the seed script until the Task 5 deployment has been explicitly verified. No AWS resources need to be created now.
 
 See `docs/implementation-status.md` for the verification performed when preparing this ZIP and the checks still pending on Windows.

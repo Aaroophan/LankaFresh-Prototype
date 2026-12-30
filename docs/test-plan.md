@@ -33,3 +33,12 @@ These tests are requirements for subsequent tasks, not results.
 | T15 | Cleanup | Prototype infrastructure removed |
 
 Unit tests accompany each implementation step. Task 4.7 consolidates the local suite; actual deployed integration tests, failure demonstrations and cleanup verification belong to Task 5. No live AWS tests run by default.
+
+## Task 4.2 offline inventory coverage
+
+- Internal input validation and plain Lambda result schema.
+- Atomic conditional reservation and on-hand preservation.
+- Immutable rejection and successful replay, payload conflicts, concurrent identical and competing requests.
+- Transient failures, lost responses, corrupt records, and permission failures remain distinct from definitive stock rejection.
+- Botocore Stubber validates low-level operation/request shapes. A lock-protected fake simulates transaction semantics; actual DynamoDB expression evaluation and concurrent AWS invocations are verified in Task 5.
+- Seed preview has no network calls; live mode requires account confirmation and uses create-only writes.

@@ -39,4 +39,39 @@ The local tests validate scaffolding and shared utilities only. They do not prov
 
 ## Remaining steps
 
-Tasks 4.2–4.8 retain their agreed scope. The next step is **4.2 — Inventory Context**. Before advancing, confirm the local scaffold tests and Terraform validation described in `README.md`.
+The team verified the 11 scaffold tests with Python 3.14.3 on Windows, Terraform initialization/formatting/validation, and committed the formatting correction at `d01076c`. The following section records the next implementation.
+
+# Task 4.2 — Inventory Context
+
+## Delivered
+
+- Validated internal synchronous Lambda `reserve` interface, Inventory-owned stock records and reservation decisions.
+- Atomic conditional stock updates and immutable success/rejection decisions, request fingerprints, replay and conflict handling.
+- Strongly consistent reconciliation, bounded transient retries and explicit uncertain outcome.
+- Five synthetic product records and an account-guarded, create-only seed script (dry run by default).
+- Offline inventory tests and the internal contract for Tasks 4.3 and 4.5.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Baseline | GitHub commit d01076cc786985fccebd4a488024294084d3ad0e confirmed; all pre-existing changed file blob hashes matched |
+| Python | 3.13.5 in preparation environment |
+| Offline tests | 54 passed (11 scaffold, 43 new) |
+| Transaction behavior | Lock-protected fake, including concurrent calls and lost responses |
+| AWS API request shapes | Botocore Stubber |
+| Live DynamoDB, IAM, or Lambda deployment | Not executed; Task 5 |
+| Terraform resources/configuration | Unchanged; no deployment |
+| Python 3.14.3 / Windows with new code | Team verification pending |
+
+These checks do not claim actual DynamoDB concurrency behavior or expression evaluation. Task 5 must test the deployed resources. No AWS resources were created or AWS credentials accessed.
+
+## Design refinements and handoff
+
+- A definitive rejected reservation is a durable immutable decision, like a successful reservation. Reusing a rejected order ID after stock changes does not create a new reservation. A new order identity is required.
+- Input identifiers have the documented ASCII restrictions and positive integer quantity is bounded by DynamoDB numeric precision.
+- Task 4.3 must use the same stable order ID and payload across retries, validate returned results, and reconcile uncertain outcomes. It must not call Inventory's table directly.
+- Task 4.5 wires the Inventory function and its table-specific IAM permissions, and configures SDK/Lambda timeouts. Task 4.6 adds the general CLI.
+- The payment Saga, physical stock commit/release, order acceptance and event publication are not implemented here.
+
+Next step: **4.3 — Order Management Context**, after the team verifies the patch on Windows.

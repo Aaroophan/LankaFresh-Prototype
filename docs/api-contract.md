@@ -62,6 +62,6 @@ Temporary infrastructure failures must not be reported as insufficient stock.
 
 ## Internal interface
 
-Order Management invokes Inventory using a stable order identifier, product identifier and quantity. The specific Lambda invocation envelope, return schema, and failure classification will be finalised in Tasks 4.2–4.3 before wiring the services together.
+Order Management invokes Inventory using a stable order identifier, product identifier and quantity. The internal synchronous Lambda envelope, validation and outcomes are implemented in Task 4.2; see `inventory-contract.md`. Task 4.3 must preserve that contract, use the same stable order ID across retries and map only committed Inventory rejection outcomes to the corresponding HTTP business errors. `RETRYABLE`, invocation failures and malformed responses require reconciliation, not stock rejection.
 
 The API does not expose a public inventory mutation endpoint. Read-only inventory inspection for the demonstration will use a suitably authorised test client.

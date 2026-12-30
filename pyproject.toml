@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lanka-fresh-prototype"
+version = "0.1.0"
+description = "Minimal Lanka Fresh order-flow prototype for CS5213"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "boto3>=1.40,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.2,<10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["order_management*", "inventory*", "outbox_publisher*", "lanka_fresh_common*"]
+
+[tool.pytest.ini_options]
+minversion = "8.4"
+testpaths = ["tests/unit"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: requires an explicitly deployed test environment",
+]

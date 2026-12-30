@@ -1,0 +1,10 @@
+# Optional local configuration. Defaults already match the verified project.
+# Copy to terraform.tfvars only if you need a local override.
+aws_region                = "ap-south-1"
+aws_profile               = "lanka-fresh-terraform"
+project_prefix            = "lanka-fresh-prototype"
+log_retention_days        = 7
+recovery_interval_minutes = 5
+
+# Before live deployment, optionally pin your own verified AWS account ID.
+# expected_account_id = "REPLACE_WITH_YOUR_12_DIGIT_ACCOUNT_ID"

@@ -42,3 +42,13 @@ Unit tests accompany each implementation step. Task 4.7 consolidates the local s
 - Transient failures, lost responses, corrupt records, and permission failures remain distinct from definitive stock rejection.
 - Botocore Stubber validates low-level operation/request shapes. A lock-protected fake simulates transaction semantics; actual DynamoDB expression evaluation and concurrent AWS invocations are verified in Task 5.
 - Seed preview has no network calls; live mode requires account confirmation and uses create-only writes.
+
+## Task 4.3 offline Order Management coverage
+
+- REST proxy request validation, case-insensitive idempotency headers, conflicting headers, invalid JSON and base64 decoding.
+- Stable order identity and durable intent before Inventory invocation; immutable terminal replay and conflicting payloads.
+- Conditional acceptance and outbox persistence, durable rejection without an event, public GET and HTTP error mapping.
+- Synchronous Inventory response identity checks, invocation errors and unknown outcomes; no false stock rejection.
+- Forced concurrent acceptance, competing orders, transaction failure and lost responses before and after commits.
+- Scheduled pending-order recovery, paginated/empty filtered pages, corrupted record isolation and remaining-time guard.
+- Exact SDK request-model checks using Botocore Stubber; no actual AWS calls. Event publication tests remain Task 4.4, real infrastructure verification Task 5.

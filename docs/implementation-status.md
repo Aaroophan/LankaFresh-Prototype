@@ -75,3 +75,35 @@ These checks do not claim actual DynamoDB concurrency behavior or expression eva
 - The payment Saga, physical stock commit/release, order acceptance and event publication are not implemented here.
 
 Next step: **4.3 — Order Management Context**, after the team verifies the patch on Windows.
+
+# Task 4.3 — Order Management Context
+
+The team verified all 54 Task 4.2 tests on Python 3.14.3 / Windows, five seed records in dry-run mode, Terraform fmt/validate, and pushed commit `c5c759f`.
+
+## Delivered
+
+- REST proxy POST/GET and direct scheduled recovery entry points.
+- Stable order identity, payload fingerprint, conditional durable order intent, strongly consistent reads.
+- Synchronous Inventory invocation with validated definitive outcomes; ambiguous outcomes remain recoverable.
+- Conditional order rejection and atomic acceptance / initial outbox write, with replay and concurrent acceptance protection.
+- Paginated recovery scan and time guard; stable event ID, persisted event schema and infrastructure handoff.
+- Offline Order Management and cross-context tests.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Baseline | GitHub `c5c759f153e8a228c61d43ae03c4a818c6fb86df`; original hashes of modified files matched |
+| Python | 3.13.5 in preparation environment |
+| Offline tests | 117 passed (54 existing, 63 new) |
+| Transaction and Lambda behavior | Lock-protected transactional fakes; actual Inventory application logic |
+| SDK models | Botocore Stubber |
+| Live AWS | No calls, no deployment |
+| Terraform | Configuration unchanged; regression verification on team PC |
+| Windows/Python 3.14.3 | New patch verification pending |
+
+## Design decisions and limitations
+
+Order IDs derive from a globally scoped academic idempotency key. Order acceptance and the outbox record are persisted in Task 4.3; Task 4.4 implements the asynchronous publisher and its recovery. The simple filtered recovery scan is intentionally restricted to the small prototype scope, with no persistent scan checkpoint. The HTTP interface is Lambda-side; API Gateway IAM authorisation and scheduled invocation are not yet deployed. The fakes simulate specific transactions rather than evaluate actual DynamoDB expressions. See `order-management-contract.md` for timeout and IAM handoff requirements.
+
+Next step: **4.4 — Transactional Outbox**, after the team verifies Task 4.3 locally.

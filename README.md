@@ -1,13 +1,13 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.2 — Inventory Context
+University of Moratuwa | Phase 3, Task 4.3 — Order Management Context
 
 ## Status
 
-This is the **Task 4.2 implementation**, not a deployed application. It extends the verified Task 4.1 scaffold with the Inventory Lambda, conditional DynamoDB reservation decisions, synthetic inventory data, a guarded seeding script and offline tests.
+This is the **Task 4.3 implementation**, not a deployed application. It extends the verified Task 4.2 Inventory context with order intent persistence, REST API handling, reservation coordination, atomic acceptance/outbox persistence and pending-order recovery.
 
-The Inventory Lambda is implemented. Order Management and the Outbox Publisher still deliberately raise `NotImplementedError`. There are no provisionable AWS resources in Terraform yet. No live AWS writes are required for this task. See `docs/inventory-contract.md` for the internal interface.
+Inventory and Order Management are implemented. The Outbox Publisher still deliberately raises `NotImplementedError`; publication/recovery of events is Task 4.4. There are no provisionable AWS resources in Terraform yet. No live AWS writes are required. See `docs/order-management-contract.md` and `docs/inventory-contract.md`.
 
 ## Objective
 
@@ -92,7 +92,7 @@ LankaFresh-Prototype/
   .gitignore
   .gitattributes
   src/
-    order_management/
+    order_management/  # handler, models, repository, service, Inventory client
     inventory/    # handler, models, DynamoDB repository
     outbox_publisher/
     lanka_fresh_common/
@@ -114,6 +114,7 @@ LankaFresh-Prototype/
   docs/
     architecture.md
     inventory-contract.md
+    order-management-contract.md
     api-contract.md
     event-contract.md
     test-plan.md
@@ -146,9 +147,9 @@ No remote repository or push is required.
 | Step | Scope | State |
 |---|---|---|
 | 4.1 | Project scaffolding | Verified by team on Windows; baseline d01076c |
-| 4.2 | Inventory context and synthetic data | Implemented; offline verification supplied |
-| 4.3 | Order Management context | Not implemented |
-| 4.4 | Transactional Outbox | Not implemented |
+| 4.2 | Inventory context and synthetic data | Verified on Windows; baseline c5c759f |
+| 4.3 | Order Management context | Implemented; offline verification supplied |
+| 4.4 | Transactional Outbox publisher and recovery | Acceptance persistence implemented in 4.3; publisher pending |
 | 4.5 | AWS infrastructure and IAM | Not implemented |
 | 4.6 | API testing client | Not implemented |
 | 4.7 | Complete test suite | Not implemented |
@@ -156,7 +157,7 @@ No remote repository or push is required.
 
 ## Completion of this step
 
-Run the full local test suite and preview the synthetic records before committing Task 4.2. The preview performs no AWS calls.
+Run the full local test suite (expected 117 passing tests) and Terraform regression checks before committing Task 4.3. The optional inventory preview performs no AWS calls.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
@@ -165,4 +166,4 @@ Run the full local test suite and preview the synthetic records before committin
 
 Do not pass `--apply` to the seed script until the Task 5 deployment has been explicitly verified. No AWS resources need to be created now.
 
-See `docs/implementation-status.md` for the verification performed when preparing this ZIP and the checks still pending on Windows.
+See `docs/implementation-status.md` for patch verification and the checks still pending on Windows. Do not deploy until Task 5.

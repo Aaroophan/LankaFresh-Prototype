@@ -1,6 +1,6 @@
-# Planned API contract — Task 3 baseline
+# API contract — Task 4.3
 
-This contract records the agreed prototype interface for use in Task 4.3 and Task 4.6. It is not implemented in Task 4.1.
+This contract is implemented in the Order Management Lambda in Task 4.3. API Gateway, IAM authorisation and the test client will be provisioned in Tasks 4.5–4.6.
 
 ## Place order
 
@@ -20,7 +20,7 @@ The REST API will require AWS IAM / Signature Version 4 authentication.
 }
 ```
 
-Quantity is a positive integer. The customer and product identifiers are synthetic. The idempotency identity must refer to the same operation across retries; reusing it with different validated request data must be rejected.
+Quantity is a positive integer of at most 38 digits (not a Boolean or float). Idempotency-Key, customerId and productId use 1–128 ASCII letters, digits, hyphens or underscores, beginning with an alphanumeric character. The JSON object has exactly the three specified properties; the body is limited to 8 KiB. Header names are case-insensitive; conflicting values are rejected. The customer and product identifiers are synthetic. The idempotency key is global to the single trusted academic API; it is not a real customer authentication mechanism. Reusing it with different validated request data returns 409.
 
 Example successful response (HTTP 201):
 
@@ -35,7 +35,7 @@ Example successful response (HTTP 201):
 }
 ```
 
-Example identifiers are illustrative, not a specified identifier algorithm. A successful response is permitted only after confirmed reservation and atomic acceptance/outbox persistence.
+The actual order ID is `ORD-` followed by `sha256_json(idempotencyKey)` and reservation ID is `RES-<orderId>`. The example is illustrative. A successful response is permitted only after confirmed reservation and atomic acceptance/outbox persistence. Actual responses also contain `customerId`, `createdAt` and `updatedAt`.
 
 ## Retrieve order
 
@@ -43,25 +43,26 @@ Example identifiers are illustrative, not a specified identifier algorithm. A su
 GET /orders/{orderId}
 ```
 
-Returns the persisted order state.
+Returns HTTP 200 with persisted public fields for an existing order in any of the three states (`PENDING_STOCK`, `PENDING_PAYMENT`, `REJECTED`). Rejected orders include `rejectionCode`; accepted orders include `reservationId`. Missing orders return 404. Internal `idempotencyKey` and `requestHash` are not returned.
 
 ## Expected response status codes
 
 | Status | Meaning |
 |---|---|
-| 201 | New accepted order |
-| 200 | Retrieval or successful identical replay |
+| 201 | This invocation committed order acceptance |
+| 200 | Retrieval or confirmed existing acceptance (including after a lost commit response) |
 | 202 | Intent persisted; outcome still being reconciled |
 | 400 | Invalid request or missing idempotency key |
 | 403 | Request not authorised |
-| 404 | Product or order not found |
+| 404 | Product, order or route not found |
 | 409 | Insufficient stock or conflicting idempotency-key reuse |
-| 503 | Temporary processing failure where a reliable response is not possible |
+| 405 | Unsupported HTTP method |
+| 503 | Unable to establish a reliable response; retry with the same key |
 
-Temporary infrastructure failures must not be reported as insufficient stock.
+Temporary infrastructure failures must not be reported as insufficient stock. A POST 202 includes the order ID and pending state; GET it or replay the same key and body. A definitive rejection returns 409 (`INSUFFICIENT_STOCK`) or 404 (`PRODUCT_NOT_FOUND`) with persisted public order fields and a `code`/`message`. The same key replays that rejection even if inventory later changes. Use a new key for a new purchase. A 503 or gateway timeout may have occurred after a commit: do not generate a new key for the retry.
 
 ## Internal interface
 
-Order Management invokes Inventory using a stable order identifier, product identifier and quantity. The internal synchronous Lambda envelope, validation and outcomes are implemented in Task 4.2; see `inventory-contract.md`. Task 4.3 must preserve that contract, use the same stable order ID across retries and map only committed Inventory rejection outcomes to the corresponding HTTP business errors. `RETRYABLE`, invocation failures and malformed responses require reconciliation, not stock rejection.
+Order Management invokes Inventory using a stable order identifier, product identifier and quantity. The internal synchronous Lambda envelope, validation and outcomes are implemented in Task 4.2; see `inventory-contract.md`. Task 4.3 preserves that contract, uses the same stable order ID across retries and maps only verified, committed Inventory rejection outcomes to corresponding HTTP business errors after recording rejection. `RETRYABLE`, invocation failures and malformed responses require reconciliation, not stock rejection.
 
 The API does not expose a public inventory mutation endpoint. Read-only inventory inspection for the demonstration will use a suitably authorised test client.

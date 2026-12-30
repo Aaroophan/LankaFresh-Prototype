@@ -328,8 +328,8 @@ def test_exact_name_discovery_uses_real_sdk_models():
                 expected_params={"RoleName": name})
         stubs["apigateway"].add_response("get_rest_apis", {"items": []}, {})
         stubs["lambda"].add_client_error("get_event_source_mapping",
-            service_error_code="ResourceNotFoundException", expected_params={"UUID": "fixture-uuid"})
-        items = inv.discover(mapping_id="fixture-uuid", api_id="fixture-api")
+            service_error_code="ResourceNotFoundException", expected_params={"UUID": "12345678-1234-4234-8234-123456789abc"})
+        items = inv.discover(mapping_id="12345678-1234-4234-8234-123456789abc", api_id="fixture-api")
         assert len(items) == 22 and all(value is None for value in items.values())
         for stub in stubs.values():
             stub.assert_no_pending_responses()

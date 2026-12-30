@@ -266,3 +266,18 @@ does not contain deployed resources, generated ZIPs or unredacted evidence.
 
 Next: **Task 5 — Prototype Deployment and Testing**, only after the team
 verifies Task 4.8 locally and rechecks the current Free Plan.
+
+## Task 4.8 Windows verification follow-up
+
+The team reported successful local-check (including package integrity,
+Terraform formatting and validation), 12 default-off live skips, and
+commit `eb52c15`. The first Windows offline run reported 312 passes and
+one failure: `test_exact_name_discovery_uses_real_sdk_models` used a
+12-character synthetic stream mapping UUID, rejected by the installed
+Botocore request model (minimum 36 characters).
+
+The hotfix replaces both uses in that test with the same valid synthetic
+36-character UUID. SDK validation remains enabled. No runtime code,
+infrastructure or dependencies are changed. Rerun the full offline suite
+with a new evidence filename before beginning Task 5; retain the original
+failed report as historical evidence.

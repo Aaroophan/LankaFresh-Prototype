@@ -160,6 +160,26 @@ def operator(tmp_path, monkeypatch):
     return op
 
 
+@pytest.mark.parametrize("name", ["TF_VAR_expected_account_id", "TF_VAR_EXPECTED_ACCOUNT_ID"])
+def test_expected_account_environment_is_canonical(operator, monkeypatch, name):
+    # Exercise both normal POSIX spelling and Windows os.environ spelling,
+    # even when running the regression suite on Linux.
+    monkeypatch.delenv("TF_VAR_expected_account_id", raising=False)
+    monkeypatch.delenv("TF_VAR_EXPECTED_ACCOUNT_ID", raising=False)
+    monkeypatch.setenv(name, ACCOUNT)
+    env = operator.safe_environment(ACCOUNT)
+    assert {k: v for k, v in env.items()
+            if k.upper() == "TF_VAR_EXPECTED_ACCOUNT_ID"} == {
+                "TF_VAR_expected_account_id": ACCOUNT}
+
+
+def test_account_variable_does_not_allow_other_overrides(operator, monkeypatch):
+    monkeypatch.setenv("TF_VAR_EXPECTED_ACCOUNT_ID", ACCOUNT)
+    monkeypatch.setenv("TF_VAR_PROJECT_PREFIX", "other")
+    with pytest.raises(dc.DeploymentError, match="Remove Terraform CLI/variable/workspace"):
+        operator.safe_environment(ACCOUNT)
+
+
 @pytest.mark.parametrize("name,value", [("TF_CLI_ARGS_plan", "-target=other"),
                                         ("TF_VAR_project_prefix", "other"),
                                         ("TF_WORKSPACE", "other"),

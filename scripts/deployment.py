@@ -198,8 +198,12 @@ class Operator:
 
     def safe_environment(self, account=None):
         env = os.environ.copy()
-        forbidden = [k for k in env if k.startswith(("TF_CLI_ARGS", "TF_VAR_", "AWS_ENDPOINT_URL"))
-                     and k != "TF_VAR_expected_account_id"]
+        account_var = "TF_VAR_expected_account_id"
+        # Windows exposes uppercase keys through os.environ. Recognize only
+        # the approved account variable, irrespective of that normalization.
+        account_keys = [k for k in env if k.upper() == account_var.upper()]
+        forbidden = [k for k in env if k.upper().startswith(("TF_CLI_ARGS", "TF_VAR_", "AWS_ENDPOINT_URL"))
+                     and k not in account_keys]
         require(not forbidden and not env.get("TF_DATA_DIR")
                 and env.get("TF_WORKSPACE", "default") == "default",
                 "Remove Terraform CLI/variable/workspace or AWS endpoint overrides.")
@@ -210,8 +214,13 @@ class Operator:
                     or p.name in ("override.tf", "override.tf.json")
                     or p.name.endswith(("_override.tf", "_override.tf.json"))]
         require(not unwanted, "Use the fixed prototype defaults and the private account environment variable, not tfvars/overrides.")
-        if account:
-            env["TF_VAR_expected_account_id"] = account
+        # Terraform variable names are case-sensitive. Pass one canonical
+        # environment entry to the child, not two differently cased keys.
+        account_value = account if account is not None else os.environ.get(account_var)
+        for key in account_keys:
+            env.pop(key)
+        if account_value:
+            env[account_var] = account_value
         env.update({"AWS_REGION": REGION, "AWS_DEFAULT_REGION": REGION,
                     "AWS_PROFILE": PROFILE, "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS": "true",
                     "AWS_EC2_METADATA_DISABLED": "true", "TF_IN_AUTOMATION": "1",

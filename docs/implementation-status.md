@@ -281,3 +281,22 @@ The hotfix replaces both uses in that test with the same valid synthetic
 infrastructure or dependencies are changed. Rerun the full offline suite
 with a new evidence filename before beginning Task 5; retain the original
 failed report as historical evidence.
+
+## Task 5.1 — Windows preflight compatibility correction
+
+The team confirmed all 313 Task 4.8 offline tests passed on Windows and
+pushed commit `6fd6c95`. During the first Task 5 preflight, the environment
+guard rejected the required account variable before AWS discovery. Python
+on Windows exposes environment keys in uppercase, whereas the guard
+previously compared the account-variable exception case-sensitively.
+
+The correction recognizes the approved account-variable spelling
+case-insensitively and passes one canonical `TF_VAR_expected_account_id`
+entry to Terraform. All other variable, endpoint, workspace, configuration,
+account, credit and saved-plan approval guards remain in force. Regression
+tests cover both spellings and rejection of an unrelated Terraform variable.
+The uppercase fixture reproduced the original failure; after correction,
+316 offline tests passed and 12 live tests were skipped in the Linux
+preparation environment. Windows preflight confirmation remains pending.
+No AWS resource calls, provisioning or Terraform configuration changes
+were performed by the correction.

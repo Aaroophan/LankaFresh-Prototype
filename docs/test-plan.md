@@ -1,4 +1,4 @@
-# Test plan — scaffold and future implementation
+# Test plan — Task 4.7 regression and acceptance
 
 ## Task 4.1 checks
 
@@ -82,3 +82,34 @@ Unit tests accompany each implementation step. Task 4.7 consolidates the local s
 - Evidence export under ignored `evidence/raw/`, exclusive file creation, no receipt handles or raw signed headers.
 - Demo success requires order acceptance, matching reservation and stock delta, published outbox and independently observed SQS event. Pending, existing-order and incomplete evidence cases do not report success.
 - These tests use mocked HTTP/SDK responses and Botocore Stubber, not deployed services. The comprehensive live acceptance suite remains Task 4.7/Task 5.
+
+
+## Task 4.7 consolidated verification and traceability
+
+`pytest` remains offline by default (`tests/unit`). Four additional cross-context cases exercise the existing real Order Management, Inventory and Outbox service code through the existing fake AWS boundaries. They test chained acceptance/publication failure and recovery using the same order/event identities, a two-order stock race whose only winner can publish, and invalid/rejected requests that must not publish. The existing 257 cases remain unchanged. The network guard provides synthetic credentials and blocks in-process connections during offline test bodies; no live AWS account is needed.
+
+The opt-in `tests/integration/test_aws_acceptance.py` contains 12 deployed-service acceptance checks. `--lf-live` requires a fresh run ID, a verified account ID and exclusive report file. It is rejected for non-integration selections. Merely collecting the integration folder skips its tests. Execution is deferred to Task 5.
+
+| ID | Offline verification | Task 5 verification |
+|---|---|---|
+| T01 | Order/client suites | Automated |
+| T02 | Inventory/order/client suites | Automated |
+| T03 | API validation and cross-context negative case | Automated |
+| T04 | Inventory/order and cross-context negative case | Automated |
+| T05 | Idempotency and replay cases | Automated |
+| T06 | Conflicting payload cases | Automated |
+| T07 | Concurrency and cross-context winner-only publication | Automated |
+| T08 | Interrupted transition and chained recovery case | Controlled live fault injection (manual gate) |
+| T09 | Transaction request shapes, fake atomicity and lost response cases | Automated observation of matching committed records |
+| T10 | Publisher/client event matching and delivery simulations | Automated actual SQS receipt and published state |
+| T11 | Publication failures, lease recovery and chained recovery case | Controlled live fault injection (manual gate) |
+| T12 | API retrieval/client suites | Automated |
+| T13 | Logging/configuration and event identity checks | Automated correlated CloudWatch marker check |
+| T14 | IAM config, SigV4 signing and client controls | Automated signed positive control + unsigned denial |
+| T15 | Deployment boundary/configuration checks only | Reviewed cleanup procedure and resource absence (manual gate) |
+
+### Reproducible execution and evidence
+
+Run the offline command with `--lf-report task-4-7-offline.json`; report files are stored under ignored `evidence/raw/`, never overwritten. Each result includes test identity, phase outcome and duration; the summary distinguishes offline from live, selected tests from unexecuted tests, failures from skips. See `tests/integration/README.md` for exact commands, the seven-POST limit, pristine seed requirements, live permission requirements, controlled fault and cleanup gates. Never label a skip, mock, partial selection, unobserved event or incomplete report as a live pass.
+
+Task 4.7 changes only tests and documentation. Terraform, application code, IAM configuration and dependencies are unchanged. Task 4.8 supplies deployment and cleanup tooling. Actual AWS results remain pending.

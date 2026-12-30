@@ -1,4 +1,4 @@
-# Local scripts — Task 4.6
+# Local scripts — Task 4.7
 
 The synthetic inventory script, offline Lambda packager and unified prototype client are implemented. Deployment and cleanup scripts remain planned.
 
@@ -39,3 +39,8 @@ Creates or verifies the three ZIPs and `manifest.json` in `build/lambdas/`. Each
 ```
 
 No Terraform state, AWS session or HTTP request is required for preview. The single CLI replaces the four previously planned scripts to share authentication, configuration and evidence handling. Live commands require `--live` and a privately supplied expected account ID. See `docs/testing-client.md` for the full command reference. Do not run live commands before Task 5.
+
+
+## Task 4.7 offline regression and acceptance
+
+No additional script or dependency is required for test execution. Run `.\.venv\Scripts\python.exe -m pytest --lf-report task-4-7-offline.json` and explicitly select `tests/integration -q` without the live flag to verify the skip gate. The future live suite reuses `prototype_client.py` and requires verified account, pristine seed data and a new report file. See `tests/integration/README.md`; do not use `--lf-live` until Task 5.

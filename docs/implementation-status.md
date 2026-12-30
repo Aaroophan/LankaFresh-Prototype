@@ -194,3 +194,31 @@ The team verified 204 Task 4.5 tests on Windows/Python 3.14.3, generated and ver
 The originally planned four scripts are consolidated into a single CLI. SQS verification performs bounded receives without deleting messages; receiving temporarily affects visibility. An unmatched event within the polling limit does not establish non-delivery. The demonstration assumes isolated, seeded stock and a new idempotency key; it separately checks durable publication and actual queue receipt. Real AWS access, signature acceptance, event delivery and integration behavior remain unverified until Task 5. See `testing-client.md`.
 
 Next step: **4.7 — Automated Testing**, after the team verifies Task 4.6 locally.
+
+
+# Task 4.7 — Acceptance Testing
+
+The team verified all 257 Task 4.6 offline tests and operator preview, package checks, Terraform formatting/validation and pushed `c16230b`.
+
+## Delivered
+
+- Four new offline cross-context test cases with real application services and existing fake AWS boundaries, including chained interrupted acceptance and publication recovery, competing reservations, and invalid/rejected request exclusion.
+- Twelve opt-in live AWS acceptance cases, guarded by explicit flag, fresh run identity, account verification, pristine stock checks and a new evidence report.
+- Default-off integration collection and offline credential/network safeguards; separate reproducible JSON outcome reports.
+- Acceptance traceability T01–T15 and Task 5 procedures for controlled live faults and cleanup. No deployment, IAM modification, direct test database writes or SQS deletion.
+
+## Preparation verification
+
+| Check | Result |
+|---|---|
+| Baseline | GitHub commit `c16230b`; reconstructed source; touched existing file hashes checked against GitHub |
+| Offline tests | 261 passed (257 existing + 4 new) |
+| Integration selection without opt-in | 12 skipped, no AWS calls |
+| Incomplete live options | Rejected before AWS access |
+| Evidence | Offline result report and skipped-result report verified |
+| AWS | Live suite not executed; no AWS calls/resources |
+| Windows Python 3.14.3 / Terraform CLI | Team verification pending |
+
+Preparation environment Python 3.13.5; no Terraform CLI available. The existing Terraform definitions, runtime code and dependencies are unchanged. Test fakes and skipped live cases do not establish cloud behavior. T08/T11 deployed fault scenarios and T15 cleanup remain manual live evidence gates. The live suite assumes one operator and pristine synthetic stock and never resets data. See `tests/integration/README.md` before Task 5.
+
+Next step: **4.8 — Deployment and Cleanup Tooling**, after Windows verification of this patch.

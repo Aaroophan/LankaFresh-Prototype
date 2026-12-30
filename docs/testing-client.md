@@ -94,3 +94,8 @@ No direct database writes, queue deletion or administrative operations are perfo
 Exit codes: 0 means the selected command succeeded (for `place-order` this requires confirmed acceptance; for `verify-event` a matching event; for `demo` all checks). 1 is failure/incomplete evidence, including a business rejection or pending submission, an unmatched event within the bound, or failure to save the requested evidence. 2 is a CLI argument/required-option error. The structured HTTP status and body code distinguish expected business outcomes during acceptance testing; an expected rejection is not a successful purchase. Error output avoids raw credential-provider, IAM and HTTP messages.
 
 Local tests verify signing with synthetic credentials, request shapes using Botocore Stubber, error handling, evidence safety and mocked demonstration results. They do not prove real API Gateway signature acceptance, DynamoDB responses, IAM access, live routing or delivery. Task 5 supplies that evidence.
+
+
+## Task 4.7 acceptance-suite usage
+
+The opt-in pytest acceptance suite reuses the operator client for signed order submission, consistent read inspection and SQS matching. It also verifies an invalid raw signed request, unsigned denial and CloudWatch markers. In Task 5 the operator additionally needs `logs:FilterLogEvents` scoped to the two relevant Lambda log groups; do not add this to Lambda roles. The suite must run on pristine seeded stock before other demonstrations that reserve the same products. See `tests/integration/README.md` for guards, command, limits and report interpretation.

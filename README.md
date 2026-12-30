@@ -1,11 +1,11 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.6 — API Testing Client
+University of Moratuwa | Phase 3, Task 4.7 — Acceptance Testing
 
 ## Status
 
-This is the **Task 4.6 implementation**, not a deployed application. The application, Terraform definitions and operator CLI are implemented. No cloud resources have been created. See `docs/infrastructure-contract.md` and `docs/testing-client.md`; complete testing and deployment tooling are subsequent tasks.
+This is the **Task 4.7 implementation**, not a deployed application. The application, Terraform definitions, operator CLI, offline regression suite and opt-in AWS acceptance suite are implemented. No cloud resources have been created. See `docs/test-plan.md` and `tests/integration/README.md`; deployment and cleanup tooling remain Task 4.8.
 
 ## Objective
 
@@ -80,7 +80,7 @@ terraform -chdir=infrastructure validate
 
 The packager creates three deterministic ZIPs and a source-hash manifest in ignored `build/lambdas/`. Terraform refuses stale or missing artifacts before planning. The existing AWS provider lock file is retained; no extra Terraform provider is required. Supply the verified account ID privately before a real plan, not in Git.
 
-**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.6.** Task 4.8 will add deployment and cleanup tooling. Live cloud verification belongs to Task 5.
+**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.7.** Task 4.8 will add deployment and cleanup tooling. Live cloud verification belongs to Task 5.
 
 ## 5. Project structure
 
@@ -114,8 +114,9 @@ LankaFresh-Prototype/
     prototype_client.py
     README.md
   tests/
+    conftest.py
     unit/
-    integration/
+    integration/  # explicit opt-in only
   docs/
     architecture.md
     inventory-contract.md
@@ -159,21 +160,24 @@ No remote repository or push is required.
 | 4.3 | Order Management context | Verified on Windows; baseline bfb1658 |
 | 4.4 | Transactional Outbox publisher and recovery | Verified on Windows; baseline f9a5a30 |
 | 4.5 | AWS infrastructure and IAM | Verified on Windows; baseline b0d64e9 |
-| 4.6 | API testing client | Implemented; offline verification supplied |
-| 4.7 | Complete test suite | Not implemented |
+| 4.6 | API testing client | Verified on Windows; baseline c16230b |
+| 4.7 | Complete test suite | Offline regression and opt-in live acceptance implemented; live execution pending |
 | 4.8 | Deployment and cleanup tooling, documentation | Not implemented |
 
 ## Completion of this step
 
-Run the full local test suite (expected 257 passing tests), CLI preview and packaging/Terraform checks in section 4 before committing Task 4.6. The inventory and order previews perform no AWS calls.
+Run the offline suite, save a new report and verify the live-test gate. These commands do not contact AWS. Choose a different report filename if the file already exists.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe scripts/seed_inventory.py
-.\.venv\Scripts\python.exe scripts/prototype_client.py --help
-.\.venv\Scripts\python.exe scripts/prototype_client.py preview-order --product-id PROD-001 --quantity 2 --idempotency-key demo-order-001
+.\.venv\Scripts\python.exe -m pytest --lf-report task-4-7-offline.json
+.\.venv\Scripts\python.exe -m pytest tests/integration -q
+Get-Content evidence\raw\task-4-7-offline.json -Raw | ConvertFrom-Json | Select-Object mode, complete, exitCode, counts
+git check-ignore evidence/raw/task-4-7-offline.json
+.\.venv\Scripts\python.exe scripts/package_lambdas.py --check
+terraform -chdir=infrastructure fmt -check -recursive
+terraform -chdir=infrastructure validate
 ```
 
-Do not pass `--apply` to the seed script or `--live` to the testing client until the Task 5 deployment has been explicitly verified. No AWS resources need to be created now. Live command examples, evidence handling and exit codes are in `docs/testing-client.md`.
+Expect 261 passing offline cases and 12 skipped integration cases without `--lf-live`. Reports store test identities, outcomes and timings, not credential or log contents. A skipped case is not proof of cloud behaviour.
 
-See `docs/implementation-status.md` for patch verification and the checks still pending on Windows. Do not deploy until Task 5.
+Do not enable `--lf-live`, seed live inventory, run a real Terraform plan/apply/destroy or run the operator CLI with `--live` until Task 5. See `tests/integration/README.md` for the future live command, prerequisites and fault/cleanup checks. See `docs/implementation-status.md` for preparation verification and limitations.

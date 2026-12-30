@@ -1,11 +1,11 @@
 # Lanka Fresh — Minimal Cloud Prototype
 
 CS5213 — Enterprise Software Architecture  
-University of Moratuwa | Phase 3, Task 4.5 — Infrastructure as Code
+University of Moratuwa | Phase 3, Task 4.6 — API Testing Client
 
 ## Status
 
-This is the **Task 4.5 implementation**, not a deployed application. The three application packages are implemented, and the Terraform configuration defines the AWS infrastructure. No cloud resources have been created. See `docs/infrastructure-contract.md` for resource configuration and permissions; the CLI and deployment tooling are subsequent tasks.
+This is the **Task 4.6 implementation**, not a deployed application. The application, Terraform definitions and operator CLI are implemented. No cloud resources have been created. See `docs/infrastructure-contract.md` and `docs/testing-client.md`; complete testing and deployment tooling are subsequent tasks.
 
 ## Objective
 
@@ -80,7 +80,7 @@ terraform -chdir=infrastructure validate
 
 The packager creates three deterministic ZIPs and a source-hash manifest in ignored `build/lambdas/`. Terraform refuses stale or missing artifacts before planning. The existing AWS provider lock file is retained; no extra Terraform provider is required. Supply the verified account ID privately before a real plan, not in Git.
 
-**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.5.** Task 4.8 will add deployment and cleanup tooling. Live cloud verification belongs to Task 5.
+**Do not run a real `terraform plan`, `apply`, or `destroy` during Task 4.6.** Task 4.8 will add deployment and cleanup tooling. Live cloud verification belongs to Task 5.
 
 ## 5. Project structure
 
@@ -111,6 +111,7 @@ LankaFresh-Prototype/
   scripts/
     seed_inventory.py
     package_lambdas.py
+    prototype_client.py
     README.md
   tests/
     unit/
@@ -124,6 +125,7 @@ LankaFresh-Prototype/
     api-contract.md
     event-contract.md
     test-plan.md
+    testing-client.md
     deployment-guide.md
     implementation-status.md
   evidence/
@@ -156,20 +158,22 @@ No remote repository or push is required.
 | 4.2 | Inventory context and synthetic data | Verified on Windows; baseline c5c759f |
 | 4.3 | Order Management context | Verified on Windows; baseline bfb1658 |
 | 4.4 | Transactional Outbox publisher and recovery | Verified on Windows; baseline f9a5a30 |
-| 4.5 | AWS infrastructure and IAM | Implemented; local Terraform validation pending |
-| 4.6 | API testing client | Not implemented |
+| 4.5 | AWS infrastructure and IAM | Verified on Windows; baseline b0d64e9 |
+| 4.6 | API testing client | Implemented; offline verification supplied |
 | 4.7 | Complete test suite | Not implemented |
 | 4.8 | Deployment and cleanup tooling, documentation | Not implemented |
 
 ## Completion of this step
 
-Run the full local test suite (expected 204 passing tests) and the packaging/Terraform checks in section 4 before committing Task 4.5. The optional inventory preview performs no AWS calls.
+Run the full local test suite (expected 257 passing tests), CLI preview and packaging/Terraform checks in section 4 before committing Task 4.6. The inventory and order previews perform no AWS calls.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe scripts/seed_inventory.py
+.\.venv\Scripts\python.exe scripts/prototype_client.py --help
+.\.venv\Scripts\python.exe scripts/prototype_client.py preview-order --product-id PROD-001 --quantity 2 --idempotency-key demo-order-001
 ```
 
-Do not pass `--apply` to the seed script until the Task 5 deployment has been explicitly verified. No AWS resources need to be created now.
+Do not pass `--apply` to the seed script or `--live` to the testing client until the Task 5 deployment has been explicitly verified. No AWS resources need to be created now. Live command examples, evidence handling and exit codes are in `docs/testing-client.md`.
 
 See `docs/implementation-status.md` for patch verification and the checks still pending on Windows. Do not deploy until Task 5.

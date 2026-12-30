@@ -75,7 +75,7 @@ The deployment principal must have separate permissions to create/manage the def
 | recovery_schedule_names | map keys order_management, outbox_publisher |
 | lambda_log_group_names | map keys order_management, inventory, outbox_publisher |
 
-These outputs only exist in Terraform state after deployment. Task 4.6 can use the names and signed API contract; actual client calls are Task 5. State and ZIPs remain local and ignored by Git.
+These outputs only exist in Terraform state after deployment. The Task 4.6 client reads the relevant outputs and verifies the region, resource naming and account before connecting. It supports a trusted local `terraform output -json` export as an alternative. See `testing-client.md`. Actual client calls are Task 5. State and ZIPs remain local and ignored by Git.
 
 ## Cost and verification limitations
 

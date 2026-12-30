@@ -72,3 +72,13 @@ Unit tests accompany each implementation step. Task 4.7 consolidates the local s
 - The Task 4.1 scaffold resource-absence assertion is replaced by an infrastructure-presence check; tests do not run a real plan or apply.
 - Run the packager/check and Terraform fmt/init/validate on Windows; these do not create AWS resources.
 - Actual provider acceptance, resource creation permissions, Lambda integration, event delivery, Scheduler recovery and cleanup remain Task 5 evidence requirements.
+
+## Task 4.6 offline API testing client coverage
+
+- Offline preview and stable order/event identity; live opt-in, expected account guard, trusted Terraform output validation, no redirected signed requests.
+- Botocore SigV4 signing of the exact JSON bytes and headers using synthetic temporary credentials, signed GET, HTTP business errors, malformed responses and ambiguous transport failures.
+- Strongly consistent DynamoDB read shapes; validated order/outbox identity and exact integer conversion.
+- Bounded SQS polling and matching the complete domain Detail against the persisted outbox, not merely an outer EventBridge ID; wrong account, region, source, type, payload or identity rejected.
+- Evidence export under ignored `evidence/raw/`, exclusive file creation, no receipt handles or raw signed headers.
+- Demo success requires order acceptance, matching reservation and stock delta, published outbox and independently observed SQS event. Pending, existing-order and incomplete evidence cases do not report success.
+- These tests use mocked HTTP/SDK responses and Botocore Stubber, not deployed services. The comprehensive live acceptance suite remains Task 4.7/Task 5.

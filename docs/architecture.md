@@ -1,4 +1,4 @@
-# Prototype architecture — Task 4.5
+# Prototype architecture — Task 4.6
 
 ## Scope and relationship to the target architecture
 
@@ -34,12 +34,15 @@ flowchart TD
     Publisher --> Bus --> Queue
     Bus -. "Target delivery failure" .-> DLQ
     Queue -. "Independent verification" .-> Client
+    Client -. "Read-only inspection" .-> Orders
+    Client -. "Read-only inspection" .-> Stock
+    Client -. "Read-only inspection" .-> Outbox
     Order -.-> Logs
     Inventory -.-> Logs
     Publisher -.-> Logs
 ```
 
-Inventory (4.2), Order Management (4.3) and Outbox Publisher (4.4) application code are implemented, including atomic acceptance/outbox persistence, fenced publication claims and scheduled recovery. Cloud wiring is defined in Terraform (Task 4.5); the test client remains planned. None of the AWS resources is deployed.
+Inventory (4.2), Order Management (4.3) and Outbox Publisher (4.4) application code are implemented, including atomic acceptance/outbox persistence, fenced publication claims and scheduled recovery. Cloud wiring is defined in Terraform (Task 4.5); the signed operator CLI is implemented in Task 4.6. None of the AWS resources is deployed.
 
 ## Boundaries and ownership
 

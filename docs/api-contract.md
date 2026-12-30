@@ -1,6 +1,6 @@
-# API contract — Task 4.3
+# API contract — Task 4.6 client handoff
 
-This contract is implemented in the Order Management Lambda in Task 4.3. API Gateway, IAM authorisation and the test client will be provisioned in Tasks 4.5–4.6.
+This contract is implemented in the Order Management Lambda in Task 4.3. Task 4.5 defines API Gateway and IAM authorisation in Terraform, and Task 4.6 implements the signed operator client. No deployment has occurred. See `testing-client.md`.
 
 ## Place order
 

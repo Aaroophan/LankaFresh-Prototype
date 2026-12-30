@@ -164,3 +164,33 @@ The team verified 183 Task 4.4 tests on Windows/Python 3.14.3, Terraform fmt/val
 | Windows/Python 3.14.3 | New patch verification pending |
 
 See `infrastructure-contract.md` for decisions, permissions, outputs and verification limitations. The AWS provider lock file and runtime dependency requirements are unchanged. No paid-plan upgrade, permanent credentials or cloud deployment required. Task 4.6 builds the client; live deployment remains Task 5.
+
+
+# Task 4.6 — API Testing Client
+
+The team verified 204 Task 4.5 tests on Windows/Python 3.14.3, generated and verified all three Lambda packages, validated Terraform with the locked AWS provider, and pushed `b0d64e9`.
+
+## Delivered
+
+- Unified operator CLI with offline preview, SigV4-signed order submission/retrieval, strongly consistent order/inventory/reservation/outbox inspection, SQS event verification and an isolated end-to-end demonstration.
+- Trusted Terraform output discovery, explicit live opt-in, verified-account guard and the existing credential-process profile; no automatic POST retries.
+- Structured private JSON evidence export, with safe filenames, no overwrite and filtered HTTP/SQS metadata.
+- Client documentation and 53 new offline tests.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Baseline | GitHub `b0d64e9`; relevant pre-existing file hashes matched |
+| Python | 3.13.5 in preparation environment |
+| Offline tests | 257 passed (204 existing, 53 new) |
+| Authentication and SDK models | Actual Botocore SigV4 signing with synthetic credentials; Botocore Stubber and mocked transports |
+| Live AWS | No calls, no resources, no deployment |
+| Terraform, Lambda code and dependencies | Unchanged |
+| Windows/Python 3.14.3 | New patch verification pending |
+
+## Design decisions and limitations
+
+The originally planned four scripts are consolidated into a single CLI. SQS verification performs bounded receives without deleting messages; receiving temporarily affects visibility. An unmatched event within the polling limit does not establish non-delivery. The demonstration assumes isolated, seeded stock and a new idempotency key; it separately checks durable publication and actual queue receipt. Real AWS access, signature acceptance, event delivery and integration behavior remain unverified until Task 5. See `testing-client.md`.
+
+Next step: **4.7 — Automated Testing**, after the team verifies Task 4.6 locally.

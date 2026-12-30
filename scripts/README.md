@@ -1,15 +1,12 @@
-# Local scripts — Task 4.5
+# Local scripts — Task 4.6
 
-The synthetic inventory script and offline Lambda packager are implemented. Client and live deployment scripts remain planned.
+The synthetic inventory script, offline Lambda packager and unified prototype client are implemented. Deployment and cleanup scripts remain planned.
 
 | File | Planned step |
 |---|---|
 | seed_inventory.py | 4.2 (implemented; dry run by default) |
 | package_lambdas.py | 4.5 (implemented; offline ZIP build/check) |
-| place_order.py | 4.6 |
-| get_order.py | 4.6 |
-| inspect_inventory.py | 4.6 |
-| verify_event.py | 4.6 |
+| prototype_client.py | 4.6 (preview, signed POST/GET, read-only record inspection, SQS verification, demo and evidence export) |
 | deploy.ps1 | 4.8 |
 | cleanup.ps1 | 4.8 |
 
@@ -33,3 +30,12 @@ This prints the five records without constructing an AWS session. Live seeding i
 ```
 
 Creates or verifies the three ZIPs and `manifest.json` in `build/lambdas/`. Each archive contains only its own Python package and `lanka_fresh_common/`; AWS Lambda supplies Boto3 at runtime. No network calls or new dependencies. Do not commit generated packages. Rebuild before a real plan.
+
+## Task 4.6 client preview (offline)
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prototype_client.py --help
+.\.venv\Scripts\python.exe scripts/prototype_client.py preview-order --product-id PROD-001 --quantity 2 --idempotency-key demo-order-001
+```
+
+No Terraform state, AWS session or HTTP request is required for preview. The single CLI replaces the four previously planned scripts to share authentication, configuration and evidence handling. Live commands require `--live` and a privately supplied expected account ID. See `docs/testing-client.md` for the full command reference. Do not run live commands before Task 5.
